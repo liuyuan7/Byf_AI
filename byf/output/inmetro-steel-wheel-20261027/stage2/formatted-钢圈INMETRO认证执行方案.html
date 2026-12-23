@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="docx-page-size" content="A4">
+  <title>钢圈 INMETRO 认证执行方案</title>
+  <style>
+  /* 页面规则：正文页脚居中页码，封面无页脚 */
+  @page {
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+  :root {
+    /* Typography tokens (business-modern) */
+    --typography-fontFamily-heading: "黑体", SimHei, sans-serif;
+    --typography-fontFamily-body: "宋体", SimSun, serif;
+    --typography-fontSize-h1: 22pt;
+    --typography-fontSize-h2: 16pt;
+    --typography-fontSize-h3: 13pt;
+    --typography-fontSize-body: 12pt;
+    --typography-fontSize-small: 10pt;
+    --typography-lineHeight-body: 1.6;
+    --typography-fontWeight-bold: 700;
+    --typography-fontWeight-normal: 400;
+    /* Color tokens (business-modern) */
+    --color-primary: #1565C0;
+    --color-secondary: #0288D1;
+    --color-heading: #1A237E;
+    --color-text: #212121;
+    --color-muted: #616161;
+    --color-border: #E0E0E0;
+    --color-highlight: #F5F7FA;
+    --color-danger: #E53935;
+    --color-bg: #FFFFFF;
+    /* Spacing tokens */
+    --sp-08: 0.8em;
+    --sp-05: 0.5em;
+    --sp-04: 0.4em;
+    --sp-03: 0.3em;
+    --sp-02: 0.2em;
+    --sp-15: 1.5em;
+    --sp-table: 0.5em 0.8em;
+    --sp-note: 0.6em 0.8em;
+    /* Layout tokens */
+    --layout-margin: 2.5cm;
+    /* Aliases */
+    --fs-h1: var(--typography-fontSize-h1);
+    --fs-h2: var(--typography-fontSize-h2);
+    --fs-h3: var(--typography-fontSize-h3);
+    --fs-body: var(--typography-fontSize-body);
+    --fs-small: var(--typography-fontSize-small);
+    --ff-heading: var(--typography-fontFamily-heading);
+    --ff-body: var(--typography-fontFamily-body);
+    --lh-body: var(--typography-lineHeight-body);
+    --fw-bold: var(--typography-fontWeight-bold);
+    --spacing-paragraph: 0.75em;
+    --spacing-section: 2em;
+    --spacing-block: 1em;
+    --margin-page: var(--layout-margin);
+    --page-content-width: 15.6cm;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); background: var(--color-bg); max-width: var(--page-content-width); margin-left: auto; margin-right: auto; }
+
+  /* Cover */
+  .report-cover { padding: var(--margin-page); min-height: 60vh; background: var(--color-highlight); }
+  .cover-category { font-size: var(--fs-h3); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); letter-spacing: 0.08em; margin-bottom: var(--sp-08); text-align: left; }
+  .cover-title { font-size: var(--fs-h1); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-bottom: var(--sp-05); text-align: left; }
+  .cover-subtitle { font-size: var(--fs-h3); color: var(--color-muted); margin-bottom: var(--spacing-section); text-align: left; }
+  .cover-meta { font-size: var(--fs-small); color: var(--color-muted); text-align: left; }
+
+  /* TOC */
+  .doc-toc { padding: var(--spacing-block) var(--margin-page); background: var(--color-bg); border-bottom: 1px solid var(--color-border); }
+  .toc-title { font-weight: var(--fw-bold); margin-bottom: var(--sp-05); font-family: var(--ff-heading); }
+  .toc-list, .toc-list ol, .toc-list ul { list-style: none; list-style-type: none; padding-left: var(--sp-15); }
+  .toc-list li { margin-bottom: var(--sp-03); text-indent: 0; }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  /* Executive summary */
+  .executive-summary { margin: var(--spacing-section) var(--margin-page); padding: var(--spacing-section); border-left: 4px solid var(--color-primary); background: var(--color-highlight); }
+  .summary-header h2 { font-size: var(--fs-h2); font-family: var(--ff-heading); margin-bottom: var(--spacing-block); text-indent: 0; }
+  .summary-body p { text-indent: 2em; margin-bottom: var(--spacing-paragraph); }
+
+  /* Main body */
+  .report-body { padding: var(--spacing-section) var(--margin-page); }
+  .report-body h2 { font-size: var(--fs-h2); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-top: var(--spacing-section); margin-bottom: var(--spacing-paragraph); text-indent: 0; }
+  .report-body h3 { font-size: var(--fs-h3); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); text-indent: 0; }
+  .report-body p { margin-bottom: var(--spacing-paragraph); text-indent: 2em; }
+  .report-body ol, .report-body ul { margin: 0 0 var(--spacing-paragraph) 2em; }
+  .report-body li { margin-bottom: var(--sp-03); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-block); font-size: var(--fs-small); }
+  caption { caption-side: top; font-weight: var(--fw-bold); text-align: left; margin-bottom: var(--sp-04); font-size: var(--fs-small); color: var(--color-muted); }
+  th, td { padding: var(--sp-table); border: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+  th { background: var(--color-highlight); font-family: var(--ff-heading); font-weight: var(--fw-bold); }
+  td p { text-indent: 0; margin-bottom: var(--sp-02); }
+
+  /* Metrics table (executive summary highlights) */
+  table.metrics td { text-align: center; background: var(--color-bg); }
+  table.metrics td.metric-label { background: var(--color-highlight); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); }
+
+  /* Emphasis */
+  .data-emphasis { color: var(--color-danger); font-weight: var(--fw-bold); }
+  .note-warn { border-left: 4px solid var(--color-danger); background: var(--color-highlight); padding: var(--sp-note); text-indent: 0 !important; margin-bottom: var(--spacing-paragraph); }
+  .note-warn strong { color: var(--color-danger); }
+
+  /* Contract appendix */
+  .article-title { font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); text-indent: 0; }
+  .signature-block { margin-top: var(--spacing-section); }
+  .signature-block p { text-indent: 0; margin-bottom: var(--spacing-paragraph); }
+
+  .appendix { padding-top: var(--spacing-section); border-top: 1px solid var(--color-border); }
+  </style>
+</head>
+<body>
+  <section role="cover" class="report-cover">
+    <p class="cover-category">项目执行方案</p>
+    <p class="cover-title">钢圈 INMETRO 认证执行方案</p>
+    <p class="cover-subtitle">巴西市场强制认证 · 三方协作执行手册（含授权协议草案附件）</p>
+    <div class="cover-meta">
+      <p>编制单位：【我方公司名称】 | 2026 年 10 月 | 版本 V1.0</p>
+    </div>
+  </section>
+
+  <section role="cover">
+    <nav class="doc-toc" aria-label="文档目录">
+      <p class="toc-title">目录</p>
+      <ol class="toc-list">
+        <li><a href="#section-1">一、项目背景与认证定位</a>
+          <ol>
+            <li><a href="#sub-1-1">（一）业务背景</a></li>
+            <li><a href="#sub-1-2">（二）认证定位</a></li>
+            <li><a href="#sub-1-3">（三）持证架构说明</a></li>
+          </ol>
+        </li>
+        <li><a href="#section-2">二、三方角色定位与分工</a></li>
+        <li><a href="#section-3">三、认证全流程（六个阶段）</a>
+          <ol>
+            <li><a href="#sub-3-1">（一）阶段一：项目启动与申请</a></li>
+            <li><a href="#sub-3-2">（二）阶段二：技术文件准备</a></li>
+            <li><a href="#sub-3-3">（三）阶段三：工厂审核</a></li>
+            <li><a href="#sub-3-4">（四）阶段四：产品测试</a></li>
+            <li><a href="#sub-3-5">（五）阶段五：发证与 INMETRO 注册</a></li>
+            <li><a href="#sub-3-6">（六）阶段六：打标与出货</a></li>
+          </ol>
+        </li>
+        <li><a href="#section-4">四、周期与预算</a></li>
+        <li><a href="#section-5">五、风险识别与应对</a></li>
+        <li><a href="#section-6">六、下一步行动计划</a></li>
+        <li><a href="#section-7">附件：INMETRO 证书授权协议（草案）</a></li>
+      </ol>
+    </nav>
+  </section>
+
+  <section role="body" class="report-body" data-page-restart="1">
+    <div class="executive-summary">
+      <div class="summary-header">
+        <h2>执行摘要</h2>
+      </div>
+      <table class="metrics">
+        <thead>
+          <tr>
+            <th>认证模式</th>
+            <th>预计总周期</th>
+            <th>证书有效期</th>
+            <th>核心测试项目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>模式 5<br>（测试＋审厂＋年监）</td>
+            <td><span class="data-emphasis">3—4 个月</span><br>（顺利情形）</td>
+            <td><span class="data-emphasis">4—5 年</span><br>（每年监督审核）</td>
+            <td>7 项<br>（疲劳/冲击/气密等）</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="summary-body">
+        <p>本项目产品为汽车钢圈，由国内代工厂生产、经我方出口至巴西。钢圈属巴西 INMETRO 强制认证目录内高风险产品，须完成型式试验、工厂审核并维持年度监督后方可清关销售。依据巴西法规，海外公司不能直接持证，本项目由巴西客户作为证书持有人，我方为项目统筹方，代工厂为证书载明制造商。</p>
+        <p>本方案明确六阶段认证流程、三方资料清单、费用分摊与风险应对；附件为与巴西客户签署授权协议的谈判草案，其中证书使用权、转移条款与系统账号共享为核心条款。</p>
+      </div>
+    </div>
+
+    <h2 id="section-1">一、项目背景与认证定位</h2>
+    <p>本章交代项目业务背景、认证的基本技术要素与持证架构，作为全方案的出发点。</p>
+
+    <h3 id="sub-1-1">（一）业务背景</h3>
+    <p>本项目产品为汽车钢圈（钢制车轮），由国内代工厂按客户需求生产，出口巴西市场销售。巴西对车轮类产品实施强制认证管理，未取得认证的产品无法清关、销售或仓储。本方案旨在明确认证全流程、三方分工与关键风险控制措施，作为项目执行的统一依据。</p>
+
+    <h3 id="sub-1-2">（二）认证定位</h3>
+    <table>
+      <caption>表 1-1 认证基本信息</caption>
+      <thead>
+        <tr><th style="width:30%">项目</th><th>内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>认证机构</td><td>INMETRO（巴西国家计量、质量与技术研究院）</td></tr>
+        <tr><td>产品类别</td><td>钢制车轮（乘用车/商用车），属强制认证目录内高风险产品</td></tr>
+        <tr><td>适用法规</td><td>Portaria 501/2021（已取代旧版 Portaria 445/2010）</td></tr>
+        <tr><td>适用标准</td><td>轻型车钢圈适用 ABNT NBR 6750；卡车/货车/挂车钢圈适用 ABNT NBR 6751</td></tr>
+        <tr><td>认证模式</td><td>模式 5：型式试验 + 初始工厂审核 + 获证后年度监督</td></tr>
+        <tr><td>证书有效期</td><td>一般 4—5 年（车轮类通常为 4 年，以 OCP 最终确认条款为准）</td></tr>
+        <tr><td>监督要求</td><td>获证后每年接受监督审核，必要时进行市场抽样检测</td></tr>
+        <tr><td>预计总周期</td><td>顺利情形下 3—4 个月；遇测试整改或审核不符合项，可能延长至 6 个月以上</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="sub-1-3">（三）持证架构说明</h3>
+    <p>根据巴西现行法规，海外制造商（无巴西 CNPJ 法人税号）不能直接持有 INMETRO 证书，证书持有人必须是巴西境内注册法人。本项目由巴西客户作为证书持有人（申请人），中国代工厂作为证书载明的制造商，我方（贸易商）作为项目统筹方。持证模式是本项目的结构性前提，相关权利义务通过附件《INMETRO 证书授权协议（草案）》予以约定。</p>
+
+    <h2 id="section-2">二、三方角色定位与分工</h2>
+    <table>
+      <caption>表 2-1 三方角色分工</caption>
+      <thead>
+        <tr><th style="width:18%">角色</th><th style="width:26%">认证身份</th><th>核心职责</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>巴西客户</td><td>证书持有人（申请人）</td><td>对接 OCP 认证机构、签署认证服务协议、在 INMETRO 系统完成注册与维护、承担巴西境内法律、召回与售后责任</td></tr>
+        <tr><td>代工厂</td><td>制造商（证书载明）</td><td>提供全部技术文件、接受工厂审核、提供测试样品、保证量产品与送测样品一致性</td></tr>
+        <tr><td>我方（贸易商）</td><td>项目统筹方</td><td>组织三方协作、选定 OCP、管理文件与葡语翻译、管理样品物流、控制费用分摊、负责获证后的打标核查与出货一致性</td></tr>
+      </tbody>
+    </table>
+
+    <h3>（一）两项必须提前签署的协议</h3>
+    <ol>
+      <li>我方与巴西客户之间：签署《INMETRO 证书授权协议》（见附件），锁定证书使用权、转移条款与系统账号共享条款。</li>
+      <li>我方与代工厂之间：签署质量与一致性承诺协议，锁定制造商身份与关键要素——证书绑定该工厂及认证型号，更换工厂或关键钢材供应商、结构设计、涂层工艺均视为重大变更，须经 OCP 评估报备后方可执行。</li>
+    </ol>
+    <p class="note-warn"><strong>注意：</strong>&nbsp;&nbsp;证书与制造商、产品族绑定，更换工厂即须重新认证；任何变更先报 OCP，擅自变更将导致证书失效。</p>
+
+    <h2 id="section-3">三、认证全流程（六个阶段）</h2>
+    <p>认证全流程分为启动申请、文件准备、工厂审核、产品测试、发证注册、打标出货六个阶段，各阶段周期与三方分工见下述各节。</p>
+
+    <h3 id="sub-3-1">（一）阶段一：项目启动与申请（2—4 周）</h3>
+    <table>
+      <caption>表 3-1 启动阶段事项与分工</caption>
+      <thead>
+        <tr><th style="width:32%">事项</th><th style="width:22%">责任方</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>选定 OCP 认证机构</td><td>我方牵头，巴西客户配合</td><td>车轮领域首选 IQA（巴西专业车辆零部件认证机构，经验最丰富）；可同步向 SGS、TÜV Rheinland、Bureau Veritas 询价比对</td></tr>
+        <tr><td>签署 OCP 认证服务协议、提交申请表</td><td>巴西客户</td><td>申请主体为巴西客户</td></tr>
+        <tr><td>确定认证范围与产品族划分</td><td>我方 + 代工厂 + OCP</td><td>同尺寸段、同工艺、同结构的型号可归入同一产品族，一张证书覆盖多型号，可显著降低测试费用</td></tr>
+        <tr><td>提供 CNPJ 及公司注册文件</td><td>巴西客户</td><td>OCP 受理申请的必要文件</td></tr>
+        <tr><td>签署授权协议与质量协议</td><td>我方牵头</td><td>见附件</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="sub-3-2">（二）阶段二：技术文件准备（2—4 周，与阶段一并行）</h3>
+    <p><strong>代工厂准备</strong>（英文，葡语翻译由我方安排）：</p>
+    <ol>
+      <li>产品图纸：含 PCD 节圆直径、偏距（ET）、中心孔直径、轮辋轮廓 J 值及全部公差；</li>
+      <li>材料证明：钢材牌号、化学成分分析报告、力学性能（拉伸/屈服强度）报告；</li>
+      <li>制造工艺说明：冲压、滚型、焊接、涂装全流程；</li>
+      <li>质量体系文件：ISO 9001 证书（如有 IATF 16949 可加快审核）、检验规程、设备清单、校准计划；</li>
+      <li>标称参数：载重等级、胎圈座规格等。</li>
+    </ol>
+    <p><strong>巴西客户准备：</strong>认证申请表、CNPJ 文件、与制造商的关系声明或授权文件。</p>
+    <p><strong>我方准备：</strong>文件葡语翻译与公证；核对图纸参数与申报参数的一致性（前后矛盾是退件重审的常见原因）。</p>
+
+    <h3 id="sub-3-3">（三）阶段三：工厂审核（现场约 1—2 周，含排期共 1—2 个月）</h3>
+    <p>OCP 派审核员赴代工厂现场审核，重点核查内容如下：</p>
+    <table>
+      <caption>表 3-2 工厂审核重点</caption>
+      <thead>
+        <tr><th style="width:30%">审核重点</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>生产一致性</td><td>量产品与送测样品一致</td></tr>
+        <tr><td>原材料管控</td><td>钢材供应商资质、进料检验记录</td></tr>
+        <tr><td>设备校准状态</td><td>疲劳试验机、冲击试验机、检测量具的校准证书有效期（校准过期是最常见不符项，须提前自查）</td></tr>
+        <tr><td>出厂检验能力</td><td>气密性检测、涂层检测能力</td></tr>
+      </tbody>
+    </table>
+    <p>审核中 OCP 将现场封样，样品由我方负责寄送指定实验室。分工：代工厂负责整改与接待；我方负责审核排期、翻译及不符合项（NC）关闭跟进；巴西客户通过 OCP 跟进进度。不符合项一般给予 30 天整改窗口。</p>
+
+    <h3 id="sub-3-4">（四）阶段四：产品测试（4—8 周）</h3>
+    <p>封样送 INMETRO 认可实验室测试（可选择已获 IQA 认可的 ARTC 车辆研究中心，或送巴西本土实验室，按排期与费用综合确定）。钢圈测试项目如下：</p>
+    <table>
+      <caption>表 3-3 测试项目与考核内容</caption>
+      <thead>
+        <tr><th style="width:42%">测试项目</th><th>考核内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>弯曲疲劳试验</td><td>模拟转向侧向力，考核轮辋与轮盘连接部位强度</td></tr>
+        <tr><td>径向疲劳试验</td><td>模拟连续行驶载荷</td></tr>
+        <tr><td>13° 冲击试验</td><td>模拟过坑冲击，不得开裂或结构分离</td></tr>
+        <tr><td>气密性试验</td><td>轮辋与轮胎接触面密封性</td></tr>
+        <tr><td>材料拉伸、硬度试验</td><td>验证与申报材料一致</td></tr>
+        <tr><td>涂装耐腐蚀试验（盐雾 CASS 或 NSS）</td><td>针对涂层体系</td></tr>
+        <tr><td>尺寸与几何公差检验</td><td>PCD、ET、中心孔必须与图纸申报值一致</td></tr>
+      </tbody>
+    </table>
+    <p>每型号通常需 <span class="data-emphasis">4—6 只样圈</span>（疲劳与冲击为破坏性试验）。测试不通过须整改重测，将延期 1—2 个月；建议送测前由代工厂按标准完成自测预演。</p>
+
+    <h3 id="sub-3-5">（五）阶段五：发证与 INMETRO 注册（2—4 周）</h3>
+    <p>测试报告与审核报告齐备后，OCP 完成技术评估并签发证书；随后巴西客户在 INMETRO 系统（Orquestra）完成注册，注册状态变为有效（Ativo）后产品方可进口销售。巴西客户同时负责年费缴纳与证书系统维护。</p>
+
+    <h3 id="sub-3-6">（六）阶段六：打标与出货（持续执行）</h3>
+    <p>每个钢圈必须永久性打印或铸刻以下标记：</p>
+    <ol>
+      <li>INMETRO 标志 + OCP 机构代码 + 证书编号/认可年份；</li>
+      <li>最大载重、质量等级、生产批次号。</li>
+    </ol>
+    <p class="note-warn"><strong>注意：</strong>&nbsp;&nbsp;标记不规范将被海关扣押。出货前由我方将打标模板发至代工厂，并逐批核查。</p>
+    <p>清关文件由巴西客户主导（INMETRO 证书副本、商业发票、装箱单、原产地证），申报价值须与实际成交一致，低报超过 10% 将触发海关稽查。</p>
+
+    <h2 id="section-4">四、周期与预算</h2>
+    <p>本章给出单产品族的分阶段周期与费用预算，费用分摊比例建议在授权协议附件二中固化。</p>
+
+    <h3>（一）关键周期（单产品族）</h3>
+    <table>
+      <caption>表 4-1 关键周期</caption>
+      <thead>
+        <tr><th style="width:55%">阶段</th><th>周期</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>启动申请 + 文件准备</td><td>4—8 周（并行）</td></tr>
+        <tr><td>工厂审核</td><td>1—2 个月（含排期）</td></tr>
+        <tr><td>产品测试</td><td>4—8 周</td></tr>
+        <tr><td>发证与注册</td><td>2—4 周</td></tr>
+        <tr><td><strong>合计</strong></td><td><strong>顺利约 3—4 个月；预留整改缓冲后建议按 4.5—6 个月规划出货</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>（二）费用预算与分摊建议（USD，单产品族）</h3>
+    <table>
+      <caption>表 4-2 费用预算与分摊</caption>
+      <thead>
+        <tr><th style="width:38%">项目</th><th style="width:24%">金额</th><th>建议承担方</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>OCP 申请费 + 证书费</td><td>800—1,500</td><td>巴西客户</td></tr>
+        <tr><td>产品测试费（按族/按型号）</td><td>3,000—6,000</td><td>我方/代工厂（可计入采购价协商）</td></tr>
+        <tr><td>工厂审核费 + 审核员差旅</td><td>2,000—4,000</td><td>我方/代工厂</td></tr>
+        <tr><td>葡语翻译与公证</td><td>300—800</td><td>我方</td></tr>
+        <tr><td>年度监督（年审 + 年费）</td><td>1,500—3,000/年</td><td>三方协议事先约定</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="section-5">五、风险识别与应对</h2>
+    <table>
+      <caption>表 5-1 风险清单</caption>
+      <thead>
+        <tr><th style="width:26%">风险</th><th style="width:26%">影响</th><th>应对措施</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>证书控制权在巴西客户名下</td><td>合作变动时丧失市场准入</td><td>签署授权协议，锁定使用权、转移条款与账号共享（附件核心条款）</td></tr>
+        <tr><td>更换代工厂</td><td>须重新认证</td><td>选厂时按"能通过 INMETRO 审厂"标准筛选；协议锁定工厂</td></tr>
+        <tr><td>量产品与送测样品不一致</td><td>年审不合格、证书暂停或撤销</td><td>质量协议锁定钢材供应商与关键工艺；任何变更先报 OCP</td></tr>
+        <tr><td>测试不通过</td><td>延期 1—2 个月</td><td>送测前工厂自测预演；文件参数与实物一致性双重核对</td></tr>
+        <tr><td>打标不规范</td><td>海关扣押</td><td>打标模板标准化，逐批抽查</td></tr>
+        <tr><td>单一大客户依赖</td><td>授权被用作商务筹码</td><td>中期可评估第三方持证机构或巴西子公司方案；证书转移不需重新测试审厂，仅需原持证人配合</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="section-6">六、下一步行动计划</h2>
+    <ol>
+      <li>确定产品规格（尺寸、适用车型、载重等级），据以确认适用标准（NBR 6750 或 6751）及产品族划分；</li>
+      <li>与巴西客户确认授权协议范围，以附件草案为基础启动谈判；</li>
+      <li>同步向 IQA 及 1—2 家其他 OCP 询价，索取报价与排期；</li>
+      <li>与代工厂签署质量与一致性承诺协议，启动技术文件准备与设备校准自查。</li>
+    </ol>
+
+    <div class="appendix">
+      <h2 id="section-7">附件：INMETRO 证书授权协议（草案）</h2>
+      <p class="note-warn"><strong>说明：</strong>&nbsp;&nbsp;本草案为谈判基础版本，正式签署前须经中葡双语翻译并由具有巴西法律执业资格的律师审核。协议以中葡双语签署，两个版本效力优先级由双方约定。</p>
+
+      <p class="article-title">第一条 定义</p>
+      <p>1.1 证书：指由 INMETRO 认可认证机构（OCP）签发、登记于持证人名下的钢圈产品 INMETRO 符合性证书（证书编号：【 】），涵盖认证范围清单所列产品族及型号。</p>
+      <p>1.2 授权方：指【贸易商公司全称】，证书认证项目的出资方与统筹方。</p>
+      <p>1.3 持证人：指【巴西公司全称（CNPJ：【 】）】，证书在 INMETRO 系统中的登记持有人。</p>
+      <p>1.4 认证范围：指附件一所列产品族、型号、规格及载重等级，及经 OCP 评估报备后新增的型号。</p>
+      <p>1.5 重大变更：指认证产品的型号增加、结构、材料、关键钢材供应商、涂层工艺或生产工厂的任何变更。</p>
+
+      <p class="article-title">第二条 证书权属与使用权</p>
+      <p>2.1 双方确认：证书认证项目由授权方出资并主导完成，认证成果的实质性权益归授权方；持证人系基于本协议约定而作为证书登记持有人。</p>
+      <p>2.2 持证人授予授权方及其指定的第三方在认证范围内于巴西市场销售、分销、进口认证产品的不可撤销使用权，该使用权在本协议有效期内持续有效。</p>
+      <p>2.3 授权方使用证书无需另行支付使用费（双方另有约定的除外，约定内容载于附件二费用分摊表）。</p>
+      <p>2.4 未经授权方书面同意，持证人不得将证书用于认证范围以外产品，不得以该证书为第三方产品提供认证覆盖，不得作出导致证书价值减损的任何行为。</p>
+
+      <p class="article-title">第三条 证书维护义务</p>
+      <p>3.1 持证人负责：按时缴纳 INMETRO 系统年费及 OCP 相关年度费用；在 INMETRO 系统（Orquestra）中维持证书注册状态为有效（Ativo）；配合 OCP 年度监督审核及巴西监管机构的市场抽检。</p>
+      <p>3.2 年度费用由持证人先行垫付，双方按附件二费用分摊表承担；持证人逾期缴纳导致证书失效的，由持证人承担全部责任。</p>
+      <p>3.3 持证人应于知悉证书状态异常（暂停、失效、撤销风险）之日起 5 个工作日内书面通知授权方，并附 OCP 或监管方函件副本及中文或英文译文。</p>
+      <p>3.4 INMETRO 或 OCP 发布影响该认证的法规、标准修订的，持证人应于 30 日内通知授权方并配合应对。</p>
+
+      <p class="article-title">第四条 信息透明</p>
+      <p>4.1 持证人应向授权方提供 INMETRO 系统证书查询权限（账号、密码或子账号），授权方有权随时自行核查证书状态。</p>
+      <p>4.2 证书原件扫描件、测试报告、工厂审核报告、OCP 往来函件的完整副本，授权方均有权留存。</p>
+      <p>4.3 持证人收到巴西监管机构或 OCP 的任何正式函件（包括不合格通知、召回指令）的，应于 5 个工作日内转达授权方并附译文。</p>
+
+      <p class="article-title">第五条 证书转移</p>
+      <p>5.1 本协议终止，或授权方提出更换持证人时，持证人应在 60 日内配合完成证书向授权方指定新持证人的转移程序（包括签署 OCP 变更所需全部文件），除双方书面约定的固定手续费用外，不得索取任何额外费用。</p>
+      <p>5.2 转移完成前，持证人不得使证书失效，不得拒绝配合续证、年审或监督审核。</p>
+      <p>5.3 证书到期前，双方合作继续的，持证人应按授权方指示办理续证；持证人决定不办理续证的，应提前 90 日书面告知授权方，为证书转移预留操作窗口。</p>
+
+      <p class="article-title">第六条 变更管理</p>
+      <p>6.1 认证范围内发生重大变更的，由授权方发起并经 OCP 评估报备后执行；持证人应配合签署 OCP 要求的全部变更申请文件。</p>
+      <p>6.2 授权方有权在持证人名下新增产品族或型号（通过补充测试与补充证书方式办理），持证人应予配合，相关费用由授权方承担。</p>
+
+      <p class="article-title">第七条 质量责任划分</p>
+      <p>7.1 产品本身质量问题（含工厂生产责任）由授权方及其制造商承担；持证人因自身原因（逾期缴费、拒绝配合审核等）导致证书失效或受损的，由持证人承担由此造成的全部损失。</p>
+      <p>7.2 如发生产品召回，持证人作为巴西本地法人负责对接监管并执行召回程序，授权方承担产品侧整改成本；双方按责任比例分担召回费用。</p>
+
+      <p class="article-title">第八条 商务边界与保密</p>
+      <p>8.1 持证人不得以持证为由要求排他采购权；授权方向其他巴西客户销售认证范围内产品，不构成违约。（如双方约定排他条款，应另行书面明确对价与期限。）</p>
+      <p>8.2 双方对产品图纸、供应商信息、客户信息及本协议内容承担保密义务，保密期限至协议终止后 3 年。</p>
+
+      <p class="article-title">第九条 期限与终止</p>
+      <p>9.1 本协议有效期与证书有效期一致（自签署之日起至证书到期日止），期满前经协商可续签。</p>
+      <p>9.2 任何一方提前终止本协议的，应提前 90 日书面通知对方，并立即启动第五条约定的证书转移程序。</p>
+
+      <p class="article-title">第十条 争议解决与适用法律</p>
+      <p>10.1 本协议适用法律及争议解决方式为：【提交新加坡国际仲裁中心（SIAC）/香港国际仲裁中心（HKIAC）仲裁，仲裁语言为中文或英文】。</p>
+      <p>10.2 双方确认：涉及巴西境内登记义务的履行（第五条、第六条），必要时适用巴西法律并在巴西境内寻求执行。</p>
+
+      <p class="article-title">第十一条 语言与文本</p>
+      <p>11.1 本协议以中文、葡萄牙文双语书写，两种版本具有同等效力；解释发生分歧时，以【中文/葡萄牙文】版本为准。</p>
+      <p>11.2 本协议附件包括：附件一认证范围清单（产品族/型号表）、附件二费用分摊表、附件三致 OCP 的授权书模板。附件与正文具有同等效力。</p>
+
+      <p class="article-title">第十二条 生效</p>
+      <p>本协议自双方授权代表签字（或盖章）之日起生效。</p>
+      <div class="signature-block">
+        <p>授权方（签字/盖章）：________________ 日期：________________</p>
+        <p>持证人（签字/盖章）：________________ 日期：________________</p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# 凭证类文件，绝不入库
+dingtalk.env
+dingtalk.local.json
+dingtalk.app.local.json
+
+# Python
+__pycache__/
+*.py[cod]
+
+# PyCharm
+.idea/
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 图纸脱敏临时处理记录（24小时自动清理）
+jutu/backend/.drawing_data/

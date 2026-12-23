@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>BYF·聚途 Logo 设计规范</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#F5F6F8; color:#1F2937; padding:48px 24px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  .card { background:#fff; border:1px solid #E5E7EB; border-radius:16px; padding:40px; margin-bottom:24px; }
+  h1 { font-size:20px; font-weight:600; margin-bottom:6px; }
+  .sub { font-size:13px; color:#6B7280; margin-bottom:28px; }
+  h2 { font-size:15px; font-weight:600; margin-bottom:16px; color:#111827; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .tile { border:1px solid #E5E7EB; border-radius:12px; padding:28px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:190px; gap:14px; }
+  .tile .cap { font-size:12px; color:#9CA3AF; }
+  .dark { background:#0F2A4A; border-color:#0F2A4A; }
+  .dark .cap { color:#7FA0C4; }
+  .swatches { display:flex; gap:16px; }
+  .sw { flex:1; border-radius:12px; overflow:hidden; border:1px solid #E5E7EB; }
+  .sw .c { height:88px; }
+  .sw .info { padding:12px 14px; background:#fff; font-size:12px; line-height:1.7; }
+  .sw .info b { font-size:13px; }
+  .sw .info code { color:#6B7280; font-family:monospace; }
+  .concept { display:flex; gap:16px; }
+  .concept figure { flex:1; border:1px solid #E5E7EB; border-radius:12px; overflow:hidden; background:#fff; }
+  .concept img { width:100%; display:block; }
+  .concept figcaption { padding:10px 12px; font-size:12px; color:#6B7280; line-height:1.6; }
+  .note { font-size:12px; color:#9CA3AF; line-height:1.8; margin-top:8px; }
+  .mock { background:linear-gradient(135deg,#F8FAFC 0%,#EEF2F6 100%); border:1px solid #E5E7EB; border-radius:12px; padding:36px 28px; display:flex; align-items:center; gap:18px; }
+  .wordmark { display:flex; align-items:flex-start; gap:14px; }
+  .cn { font-size:44px; font-weight:800; letter-spacing:10px; color:#0F2A4A; line-height:1.1; }
+  .cn small { display:block; font-size:11px; font-weight:400; letter-spacing:4px; color:#6B7280; margin-top:8px; }
+  .divider { width:1px; align-self:stretch; background:#D1D5DB; margin:2px 0; }
+  .en { font-size:14px; font-weight:600; letter-spacing:3px; color:#0F2A4A; padding-top:6px; }
+  .en small { display:block; font-size:11px; font-weight:400; letter-spacing:2px; color:#F5821F; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card" style="text-align:center;">
+    <h1>BYF·聚途平台 — Logo 定稿（矢量版）</h1>
+    <div class="sub">聚货成途 · 信达万里 &nbsp;|&nbsp; Gather the Cargo, Go the Distance.</div>
+    <div id="mainLogo" style="display:flex; justify-content:center; padding:20px 0;"></div>
+    <div class="note">图形为纯矢量 SVG，任意放大不失真，可直接用于车身贴膜、名片、PPT、网站 favicon</div>
+  </div>
+
+  <div class="card">
+    <h2>图形释义</h2>
+    <div style="display:flex; gap:32px; align-items:center;">
+      <div id="markBig"></div>
+      <div style="flex:1; font-size:13px; line-height:2.1; color:#374151;">
+        <b style="color:#0F2A4A;">三条道路向一点汇聚</b> —— "聚"：供应商、质检资料、采购流程、运营事务，全部汇入同一平台；<br>
+        <b style="color:#0F2A4A;">汇聚点上方的圆</b> —— "途"：远方与前程，目标明确，路一直向前；<br>
+        <b style="color:#F5821F;">中间橙色主路</b> —— 比亚夫带动的业务主线，两侧深蓝道路是同行的伙伴与体系；<br>
+        <b style="color:#0F2A4A;">底部地平线</b> —— 半挂车行驶的大地，稳重、扎实、接地气。
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>全套版本</h2>
+    <div class="grid">
+      <div class="tile"><div id="vVertical"></div><div class="cap">竖版（正方形场合）</div></div>
+      <div class="tile"><div id="vIcon"></div><div class="cap">纯图形（App 图标 / 水印 / favicon）</div></div>
+      <div class="tile"><div id="vMono"></div><div class="cap">单色版（黑白印刷 / 刻字）</div></div>
+      <div class="tile dark"><div id="vReverse"></div><div class="cap">反白版（深色底 / 车身 / 深色工服）</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>应用示例 — 登录页品牌区</h2>
+    <div class="mock"><div id="vMock"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>标准色</h2>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:#0F2A4A;"></div><div class="info"><b>比亚夫蓝</b><br><code>#0F2A4A</code><br>信任 · 工业 · 国际贸易</div></div>
+      <div class="sw"><div class="c" style="background:#F5821F;"></div><div class="info"><b>聚途橙</b><br><code>#F5821F</code><br>动力 · 前程 · 主路</div></div>
+      <div class="sw"><div class="c" style="background:#F5F6F8; border-bottom:1px solid #E5E7EB;"></div><div class="info"><b>留白</b><br><code>#FFFFFF / #F5F6F8</code><br>道路间隙 · 呼吸感</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AI 概念稿（定稿前的探索方向）</h2>
+    <div class="concept">
+      <figure><img src="概念/Minimalist_flat_vector_logo_ma_2026-11-11T10-14-00.png" alt="概念一"><figcaption><b>方案一 · 道路汇聚</b> — 定稿方向，精修为矢量</figcaption></figure>
+      <figure><img src="概念/Minimalist_flat_vector_logo_ma_2026-11-11T10-14-10.png" alt="概念二"><figcaption><b>方案二 · 车轮箭头</b> — 形态偏"Ω"，弃用</figcaption></figure>
+      <figure><img src="概念/Minimalist_flat_vector_monogra_2026-11-11T10-14-19.png" alt="概念三"><figcaption><b>方案三 · JT 字母</b> — 无前进势，弃用</figcaption></figure>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const NAVY = "#0F2A4A", ORANGE = "#F5821F";
+
+function markSVG(a = NAVY, b = ORANGE, size = 120) {
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img">
+    <path d="M38 166 L74 166 L97 60 L94 60 Z" fill="${a}"/>
+    <path d="M126 166 L162 166 L106 60 L103 60 Z" fill="${a}"/>
+    <path d="M86 166 L114 166 L101 60 L99 60 Z" fill="${b}"/>
+    <circle cx="100" cy="40" r="9" fill="${b}"/>
+    <rect x="30" y="178" width="140" height="7" rx="3.5" fill="${a}"/>
+  </svg>`;
+}
+
+function lockupSVG(a = NAVY, b = ORANGE, w = 520) {
+  return `<svg viewBox="0 0 640 160" width="${w}" role="img">
+    <g transform="translate(0,-4) scale(0.78)">
+      <path d="M38 166 L74 166 L97 60 L94 60 Z" fill="${a}"/>
+      <path d="M126 166 L162 166 L106 60 L103 60 Z" fill="${a}"/>
+      <path d="M86 166 L114 166 L101 60 L99 60 Z" fill="${b}"/>
+      <circle cx="100" cy="40" r="9" fill="${b}"/>
+      <rect x="30" y="178" width="140" height="7" rx="3.5" fill="${a}"/>
+    </g>
+    <rect x="168" y="24" width="1.5" height="112" fill="${a}" opacity="0.25"/>
+    <text x="196" y="72" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="52" font-weight="800" letter-spacing="12" fill="${a}">聚途</text>
+    <text x="198" y="106" font-family="Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="4" fill="${a}">BYF · JUTU PLATFORM</text>
+    <text x="198" y="130" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" letter-spacing="5" fill="${b}">聚货成途 · 信达万里</text>
+  </svg>`;
+}
+
+function verticalSVG(a = NAVY, b = ORANGE, w = 160) {
+  return `<svg viewBox="0 0 220 260" width="${w}" role="img">
+    <g transform="translate(10,0)">
+      <path d="M38 166 L74 166 L97 60 L94 60 Z" fill="${a}"/>
+      <path d="M126 166 L162 166 L106 60 L103 60 Z" fill="${a}"/>
+      <path d="M86 166 L114 166 L101 60 L99 60 Z" fill="${b}"/>
+      <circle cx="100" cy="40" r="9" fill="${b}"/>
+      <rect x="30" y="178" width="140" height="7" rx="3.5" fill="${a}"/>
+    </g>
+    <text x="110" y="226" text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="34" font-weight="800" letter-spacing="8" fill="${a}">聚途</text>
+    <text x="110" y="248" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="3" fill="${a}" opacity="0.75">BYF · JUTU</text>
+  </svg>`;
+}
+
+document.getElementById("mainLogo").innerHTML = lockupSVG();
+document.getElementById("markBig").innerHTML = markSVG(NAVY, ORANGE, 150);
+document.getElementById("vVertical").innerHTML = verticalSVG();
+document.getElementById("vIcon").innerHTML = markSVG(NAVY, ORANGE, 130);
+document.getElementById("vMono").innerHTML = markSVG("#1F2937", "#1F2937", 130);
+document.getElementById("vReverse").innerHTML = markSVG("#FFFFFF", ORANGE, 130);
+document.getElementById("vMock").innerHTML = lockupSVG(NAVY, ORANGE, 430);
+</script>
+</body>
+</html>

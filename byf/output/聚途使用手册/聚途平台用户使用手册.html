@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYF·聚途平台 用户使用手册</title>
+<style>
+  :root{
+    --navy:#0F2A4A; --navy2:#1b3f68; --orange:#F5821F;
+    --ink:#1f2937; --muted:#667085; --line:#e5e7eb; --bg:#f7f8fa;
+    --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --blue:#2563eb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.78 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;background:#fff;box-shadow:0 2px 28px rgba(15,42,74,.09);}
+
+  /* 封面 */
+  .cover{background:linear-gradient(135deg,#0F2A4A 0%,#1b3f68 60%,#24507f 100%);color:#fff;padding:64px 60px 52px;position:relative;overflow:hidden;}
+  .cover:after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:rgba(245,130,31,.13);}
+  .cover:before{content:"";position:absolute;right:60px;bottom:-140px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.05);}
+  .cover .brand{font-size:13px;letter-spacing:4px;color:#93b4d6;text-transform:uppercase;}
+  .cover h1{font-size:38px;margin:14px 0 6px;letter-spacing:1px;font-weight:700;}
+  .cover .sub{font-size:16px;color:#cbdcf0;margin-bottom:30px;}
+  .cover .slogan{font-size:13px;color:var(--orange);letter-spacing:2px;margin-top:6px;}
+  .cover .meta{display:flex;gap:34px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid rgba(255,255,255,.18);font-size:12.5px;color:#b9cde3;}
+  .cover .meta b{display:block;color:#fff;font-size:13px;margin-top:2px;font-weight:600;}
+
+  /* 正文 */
+  .body{padding:44px 60px 70px;}
+  h2{font-size:22px;color:var(--navy);margin:52px 0 6px;padding-bottom:10px;border-bottom:2px solid var(--navy);letter-spacing:.5px;}
+  h2:first-of-type{margin-top:0;}
+  h2 .no{display:inline-block;background:var(--navy);color:#fff;font-size:13px;padding:2px 9px;border-radius:4px;margin-right:10px;vertical-align:3px;letter-spacing:1px;}
+  h3{font-size:16px;color:var(--navy);margin:26px 0 8px;}
+  h4{font-size:14px;color:#344054;margin:18px 0 6px;}
+  p{margin:8px 0;}
+  .lead{color:var(--muted);font-size:13px;margin:6px 0 18px;}
+  ul,ol{margin:8px 0 8px;padding-left:22px;}
+  li{margin:4px 0;}
+  code{background:#f1f3f7;border:1px solid #e3e7ee;border-radius:3px;padding:1px 5px;font-size:12.5px;color:#b42318;font-family:Consolas,Monaco,monospace;}
+
+  /* 目录 */
+  .toc{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin-bottom:8px;}
+  .toc h3{margin:0 0 12px;font-size:14px;color:var(--muted);font-weight:600;letter-spacing:1px;}
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:36px;}
+  .toc li{margin:5px 0;font-size:13px;}
+  .toc a{color:var(--navy);text-decoration:none;}
+  .toc a:hover{color:var(--orange);text-decoration:underline;}
+  .toc .who{color:#98a2b3;font-size:11.5px;margin-left:6px;}
+
+  /* 流程条 */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin:16px 0;padding:18px 16px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;break-inside:avoid;page-break-inside:avoid;}
+  .flow .step{flex:1 1 96px;min-width:96px;background:#fff;border:1.5px solid #d3dce7;border-radius:6px;padding:9px 8px;text-align:center;}
+  .flow .step .n{display:block;font-size:10.5px;color:var(--orange);font-weight:700;letter-spacing:.5px;}
+  .flow .step .t{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:2px 0 3px;line-height:1.35;}
+  .flow .step .d{display:block;font-size:11.5px;color:var(--muted);line-height:1.45;}
+  .flow .step.start{background:#eef4fb;border-color:#9db8d6;}
+  .flow .step.end{background:#eaf7ef;border-color:#8acfa6;}
+  .flow .step.warn{background:#fdf3e6;border-color:#eec08a;}
+  .flow .step.bad{background:#fdeeee;border-color:#eeaeae;}
+  .flow .arw{display:flex;align-items:center;color:#b6c0cd;font-size:15px;font-weight:700;}
+  .flow-cap{font-size:12px;color:#98a2b3;margin:-6px 0 16px;text-align:center;}
+  .fork{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:2px 0 -6px 6px;}
+  .fork:before{content:"↳";color:var(--orange);font-weight:700;font-size:14px;}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:13px;}
+  th,td{border:1px solid #e8eaee;padding:9px 11px;text-align:left;vertical-align:top;}
+  th{background:#f6f7f9;color:#475467;font-weight:600;white-space:nowrap;}
+  td b{color:var(--navy);}
+  tr:nth-child(even) td{background:#fcfcfd;}
+
+  /* 提示块 */
+  .tip,.warnbox,.danger{border-radius:7px;padding:12px 16px;margin:14px 0;font-size:13px;line-height:1.75;break-inside:avoid;}
+  .tip{background:#f0f7ff;border-left:4px solid var(--blue);}
+  .warnbox{background:#fff8ec;border-left:4px solid var(--warn);}
+  .danger{background:#fdf0f0;border-left:4px solid var(--bad);}
+  .tip b,.warnbox b,.danger b{color:var(--navy);}
+
+  /* 角色标签 */
+  .role{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:11px;margin-right:6px;vertical-align:2px;font-weight:600;}
+  .r-sup{background:#e8f1fd;color:#1d4ed8;}
+  .r-qc{background:#e9f6ee;color:#15803d;}
+  .r-sale{background:#fdf0e4;color:#b45309;}
+  .r-buy{background:#f0ecfd;color:#6d28d9;}
+  .r-quote{background:#e6f6f8;color:#0e7490;}
+  .r-boss{background:#fdeaea;color:#b91c1c;}
+  .r-admin{background:#eceff3;color:#374151;}
+
+  /* 步骤列表 */
+  .steps{counter-reset:s;list-style:none;padding:0;margin:14px 0;}
+  .steps>li{counter-increment:s;position:relative;padding:0 0 0 36px;margin:0 0 14px;}
+  .steps>li:before{content:counter(s);position:absolute;left:0;top:1px;width:23px;height:23px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .steps>li>b{color:var(--navy);}
+  .steps>li .hint{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;}
+
+  /* FAQ */
+  .faq{border:1px solid var(--line);border-radius:7px;margin:10px 0;overflow:hidden;break-inside:avoid;}
+  .faq .q{background:#fafbfc;padding:10px 14px;font-weight:600;color:var(--navy);font-size:13.5px;border-bottom:1px solid var(--line);}
+  .faq .a{padding:10px 14px;font-size:13px;color:#475467;}
+
+  .divider{height:1px;background:var(--line);margin:34px 0;}
+  .tagline{font-size:12px;color:#98a2b3;text-align:center;margin-top:40px;padding-top:18px;border-top:1px solid var(--line);}
+
+  @media print{
+    body{background:#fff;}
+    .wrap{box-shadow:none;max-width:none;}
+    .cover{padding:40px 34px 32px;}
+    .body{padding:26px 34px 40px;}
+    h2{break-after:avoid;page-break-after:avoid;}
+    h3,h4{break-after:avoid;}
+    table,.flow,.tip,.warnbox,.danger,.faq{break-inside:avoid;page-break-inside:avoid;}
+    .toc{break-after:page;}
+    a{color:inherit;text-decoration:none;}
+  }
+  @page{size:A4;margin:15mm 14mm;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 封面 ============ -->
+  <div class="cover">
+    <div class="brand">BYF · JUTU PLATFORM</div>
+    <h1>聚途平台 · 用户使用手册</h1>
+    <div class="sub">从登录到把活干完，一个角色一章，照着点就行</div>
+    <div class="slogan">聚货成途 · 信达万里</div>
+    <div class="meta">
+      <div>适用系统<b>BYF·聚途平台（比亚夫运营平台）</b></div>
+      <div>版本<b>V1.0</b></div>
+      <div>更新日期<b>2026-11-16</b></div>
+      <div>适用对象<b>供应商 / 内部员工 / 管理员</b></div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- ============ 目录 ============ -->
+    <div class="toc">
+      <h3>目 录</h3>
+      <ol>
+        <li><a href="#c1">开始之前：这个平台是干什么的</a><span class="who">所有人</span></li>
+        <li><a href="#c2">第一次登录与账号设置</a><span class="who">所有人</span></li>
+        <li><a href="#c3">供应商：上传质检资料</a><span class="who">供应商</span></li>
+        <li><a href="#c4">质检员：领取任务与审核</a><span class="who">质检员</span></li>
+        <li><a href="#c5">销售：提交询价单</a><span class="who">销售</span></li>
+        <li><a href="#c6">采购员：处理询价</a><span class="who">采购员</span></li>
+        <li><a href="#c7">报价员：上传报价</a><span class="who">报价员</span></li>
+        <li><a href="#c8">老板：看全局</a><span class="who">老板</span></li>
+        <li><a href="#c9">管理员：日常管理</a><span class="who">管理员</span></li>
+        <li><a href="#c10">消息中心与通知规则</a><span class="who">所有人</span></li>
+        <li><a href="#c11">常见问题 FAQ</a><span class="who">所有人</span></li>
+        <li><a href="#c12">附录：状态与术语</a><span class="who">所有人</span></li>
+      </ol>
+    </div>
+
+    <div class="tip">
+      <b>怎么用这本手册</b>：不用从头读到尾。先看第 2 章把账号登进去，然后<b>只看你自己那一章</b>。第 10 章和 FAQ 建议所有人都扫一眼，能省掉一半的问人时间。
+      打印时直接 Ctrl + P，选 A4、勾选「背景图形」，流程图会跟着一起印出来。
+    </div>
+
+    <!-- ============ 1 ============ -->
+    <h2 id="c1"><span class="no">01</span>开始之前：这个平台是干什么的</h2>
+    <p class="lead">一句话：把「质检资料」和「询价报价」这两条最费嘴皮子的链路，搬到线上按状态跑。</p>
+
+    <p>以前是微信群发文件、电话催进度、Excel 记状态。现在每条业务都是一张<strong>有状态、有责任人、有附件、有留痕</strong>的单子。谁做到哪一步、卡在谁手里，打开列表就能看见。</p>
+
+    <table>
+      <tr><th style="width:150px;">模块</th><th style="width:200px;">谁在用</th><th>解决什么</th></tr>
+      <tr><td><b>质检工作台</b></td><td>供应商、质检员</td><td>供应商按合同上传质检资料，质检员从公共池领任务、逐产品给结论</td></tr>
+      <tr><td><b>询价工作台</b></td><td>销售、采购员、报价员、老板</td><td>销售提询价单 → 采购上传成本 → 报价员出报价 → 销售看结果</td></tr>
+      <tr><td><b>供应商工作台</b></td><td>采购员、管理员、老板</td><td>供应商档案、供货范围、历史质检合规情况</td></tr>
+      <tr><td><b>管理后台</b></td><td>管理员、老板</td><td>用户与角色、产品与字段配置、权限、通知、日志</td></tr>
+      <tr><td><b>消息中心</b></td><td>所有人</td><td>每条通知都在这里留一份，手机上没收到也能查到</td></tr>
+    </table>
+
+    <h3>1.1 三条最重要的规则</h3>
+    <div class="warnbox">
+      <b>规则一：合同号就是质检资料的身份。</b>一个合同号在系统里只有一份资料，重复提交会被拦下来。同一合同有多个产品，就在这一份资料里加多行产品。<br>
+      <b>规则二：任务领取后就是你的。</b>别人只能只读查看。处理不完可以退回公共池，超时系统会自动收回（质检 4 小时、采购 8 小时）。<br>
+      <b>规则三：销售永远看不到成本和报价。</b>这是系统层面拦的，不是靠人自觉——销售账号的接口里根本没有这些字段。
+    </div>
+
+    <h3>1.2 界面长什么样</h3>
+    <table>
+      <tr><th style="width:170px;">区域</th><th>说明</th></tr>
+      <tr><td><b>顶部深色条</b></td><td>左边是平台名；右边是消息铃铛（红点是未读数）、当前身份、退出登录。切换身份只用于演示，真实账号只能看到自己权限内的菜单。</td></tr>
+      <tr><td><b>左侧导航</b></td><td>只显示你有权限的模块。看不到某个菜单，是因为你的角色没这个权限，不是系统坏了。</td></tr>
+      <tr><td><b>主区域</b></td><td>列表页上方是筛选与搜索，右侧是操作按钮；表格左侧是单号/合同号，右侧是「查看 / 编辑 / 提交」这类动作。</td></tr>
+      <tr><td><b>底部说明条</b></td><td>灰底浅字，写这一步的规则，比如"领取后 4 小时未提交会自动释放"。遇到不确定先看这里。</td></tr>
+    </table>
+
+    <!-- ============ 2 ============ -->
+    <h2 id="c2"><span class="no">02</span>第一次登录与账号设置</h2>
+    <p class="lead"><span class="role r-sup">供应商</span><span class="role r-qc">内部员工</span><span class="role r-admin">管理员</span> 账号由公司统一创建，不开放自助注册。</p>
+
+    <div class="flow">
+      <div class="step start"><span class="n">第 1 步</span><span class="t">拿到账号</span><span class="d">手机号即账号<br>初始密码由管理员告知</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">第 2 步</span><span class="t">打开登录页</span><span class="d">选普通用户入口<br>（管理员另有入口）</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">第 3 步</span><span class="t">强制改密</span><span class="d">首次登录必须改<br>8 位以上，字母+数字</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">第 4 步</span><span class="t">绑定通知</span><span class="d">内部员工绑钉钉<br>供应商绑微信</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">第 5 步</span><span class="t">进入工作台</span><span class="d">按角色加载菜单</span></div>
+    </div>
+    <div class="flow-cap">首次使用流程 · 五步完成，之后每次只需账号密码</div>
+
+    <h3>2.1 登录</h3>
+    <ol class="steps">
+      <li><b>打开平台地址</b><span class="hint">公司内网或公网地址，由管理员提供。手机浏览器也能用，建议电脑操作。</span></li>
+      <li><b>输入手机号和密码</b><span class="hint">账号就是你的手机号，没有单独的用户名，也改不了。密码区分大小写。</span></li>
+      <li><b>点登录</b><span class="hint">登录失败只提示「账号或密码错误」，不区分是账号不存在还是密码错——这是故意的，防止有人试探账号。</span></li>
+    </ol>
+
+    <div class="tip">
+      <b>关于验证码</b>：平台<strong>没有短信验证码</strong>，登录只要账号和密码。连续输错 5 次会锁定 30 分钟，等不了就找管理员重置。
+    </div>
+
+    <h3>2.2 设置密码</h3>
+    <table>
+      <tr><th style="width:150px;">要求</th><th>说明</th></tr>
+      <tr><td>长度</td><td>至少 8 位</td></tr>
+      <tr><td>组成</td><td>必须同时包含字母和数字</td></tr>
+      <tr><td>禁止</td><td>不能和手机号相同，不能用 12345678 这类连续数字</td></tr>
+      <tr><td>改密入口</td><td>右上角账号 → 修改密码。管理员重置密码后，下次登录仍会强制改密。</td></tr>
+    </table>
+
+    <h3>2.3 绑定通知（必须做，否则收不到提醒）</h3>
+    <p>系统发通知走两条路：<strong>站内信（必有）</strong> + <strong>钉钉/微信（要绑定才有）</strong>。没绑定不影响你在平台里看消息，但手机上不会响。</p>
+
+    <table>
+      <tr><th style="width:130px;">角色</th><th style="width:200px;">绑到哪里</th><th>怎么绑</th></tr>
+      <tr><td>内部员工</td><td>钉钉</td><td>个人设置 → 通知绑定 → 填手机号 → 系统自动换取钉钉账号。失败会明确告诉你原因（不在组织内 / 通讯录权限没开），不会静默失败。</td></tr>
+      <tr><td>供应商</td><td>微信公众号</td><td>个人设置 → 通知绑定 → 扫码关注 → 自动完成。一期未开通公众号时，供应商只收站内信。</td></tr>
+      <tr><td>所有人</td><td>站内信</td><td>无需绑定，默认开启，且在消息中心永远可查。</td></tr>
+    </table>
+
+    <div class="warnbox">
+      号码换了怎么办？<strong>重新绑定</strong>即可，旧的自动失效。离职或停用的账号会立即停止推送，不用单独操作。
+    </div>
+
+    <h3>2.4 看不到菜单？</h3>
+    <p>左侧菜单是按角色权限显示的。看不到「用户管理」，是因为你的角色没有这个权限码。想加权限找管理员在「角色与按钮权限」里勾选，<strong>不需要改代码</strong>。直接输网址硬闯也不行，接口那一层同样会拦。</p>
+
+    <div class="divider"></div>
+
+    <!-- ============ 3 ============ -->
+    <h2 id="c3"><span class="no">03</span>供应商：上传质检资料</h2>
+    <p class="lead"><span class="role r-sup">供应商</span> 这是供应商最常用、也最容易出错的一章。看完再上手，能少退回两三次。</p>
+
+    <h3>3.1 先搞清三件事</h3>
+    <table>
+      <tr><th style="width:130px;">概念</th><th>怎么理解</th></tr>
+      <tr><td><b>合同号</b></td><td>整份资料的身份。系统里一个合同号只能有一份资料，填重了会被拒绝。<b>合同号下面挂产品</b>，不是一产品一份资料。</td></tr>
+      <tr><td><b>产品行</b></td><td>一个合同可以有好几个产品（比如凸轮轴 + 蹄铁）。每个产品单独选型号、单独填检测项、单独传附件、单独出结论。</td></tr>
+      <tr><td><b>批次号</b></td><td>同一合同同一产品分批交货时，每批单独一行。<b>必填</b>。只有一批就填 1。</td></tr>
+    </table>
+
+    <div class="tip">
+      <b>为什么按产品拆开：</b>质检结论是<strong>按产品给</strong>的。一个合同里蹄铁不合格，不影响凸轮轴通过。拆开之后，被退回的只有蹄铁那一行，你只需要补那一行，不用整个合同重传。
+    </div>
+
+    <h3>3.2 完整流程</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">新建资料</span><span class="d">填合同号<br>+ 供应商自动带入</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">2</span><span class="t">加产品行</span><span class="d">选产品与配置编码<br>填批次号</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">填检测项</span><span class="d">按该产品要求的字段填<br>必填项不能空</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">传附件</span><span class="d">检测报告/照片<br>按产品挂上去</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">5</span><span class="t">提交</span><span class="d">提交后进质检队列<br>提交前可随时改</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">6</span><span class="t">等审核</span><span class="d">质检员领取处理<br>一般 1 个工作日内</span></div>
+    </div>
+    <div class="flow-cap">提交阶段 · 草稿可以慢慢填，提交才会进队列</div>
+
+    <div class="fork">审核结果有两个方向</div>
+    <div class="flow">
+      <div class="step end"><span class="n">结果 A</span><span class="t">全部通过</span><span class="d">整份资料归档<br>可随时查看</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">后续</span><span class="t">无需操作</span><span class="d">该合同质检记录长期可查</span></div>
+    </div>
+    <div class="flow">
+      <div class="step bad"><span class="n">结果 B</span><span class="t">部分/全部退回</span><span class="d">只看被退回的产品行<br>通过的行不动</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">下一步</span><span class="t">按原因整改</span><span class="d">看清退回原因<br>通常是附件模糊或缺项</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">再下一步</span><span class="t">只改被退回的行</span><span class="d">通过的产品保持只读<br>改完重新提交</span></div>
+    </div>
+    <div class="flow-cap">退回阶段 · 退回不是整单打回，是精确到「产品 × 批次」</div>
+
+    <h3>3.3 一步一步操作</h3>
+    <ol class="steps">
+      <li><b>进「我的质检资料」→ 点右上角「上传质检资料」</b><span class="hint">列表里能看到你公司所有历史资料，按状态可分筛选。</span></li>
+      <li><b>填合同号</b><span class="hint">合同号是全系统唯一的。如果你填的号已经存在，系统会直接提示「该合同号已存在」，这时应该去列表里找到那份资料继续编辑，而不是新建。</span></li>
+      <li><b>添加产品行</b><span class="hint">先选产品（比如蹄铁），再选具体配置编码（比如 加宽 220mm）。配置编码代表确定的规格，规格不同编码就不同，不会混淆。然后填批次号。</span></li>
+      <li><b>填写该产品的检测项</b><span class="hint">字段是按产品配置的，不同产品要填的东西不一样。带红星的是必填。数值类字段注意单位（mm / MPa / 个）。</span></li>
+      <li><b>上传附件</b><span class="hint">每个产品单独挂附件。支持 PDF、JPG、PNG，单个不超过 50MB。</span></li>
+      <li><b>保存草稿或直接提交</b><span class="hint">点「保存草稿」可以分几次填完；点「提交」才进质检队列。草稿状态不会通知任何人。</span></li>
+      <li><b>跟踪状态</b><span class="hint">列表里状态会变成「待审核」→「已通过」或「审核退回」。被退回会收到站内信 + 手机通知，点开能看到每一条退回原因。</span></li>
+    </ol>
+
+    <h3>3.4 附件怎么传才不会被退回</h3>
+    <p>实际退回的原因里，<strong>一多半是附件看不清</strong>，不是产品有问题。按这几条做：</p>
+    <table>
+      <tr><th style="width:160px;">要求</th><th>说明</th></tr>
+      <tr><td>能看清数值</td><td>检测报告上的检测值、判定、检测日期、检测机构章，四项必须清晰可辨</td></tr>
+      <tr><td>整页拍全</td><td>不要只拍表格一角，页眉页脚一起拍进去</td></tr>
+      <tr><td>别用截图</td><td>手机翻拍纸质报告可以，但不要用聊天软件压缩过的图片</td></tr>
+      <tr><td>命名清楚</td><td>如 <code>BYF-2026-1112-蹄铁-批次1-硬度报告.pdf</code>，审核的人一眼知道是什么</td></tr>
+      <tr><td>一份报告一文件</td><td>不要把三份报告合成一个 20 页 PDF，退回时说不清是哪份有问题</td></tr>
+    </table>
+
+    <h3>3.5 提交之后还能改吗</h3>
+    <table>
+      <tr><th style="width:150px;">状态</th><th>能不能改</th><th>怎么改</th></tr>
+      <tr><td>草稿</td><td>能</td><td>直接编辑、删除</td></tr>
+      <tr><td>待审核（还没人领）</td><td>能</td><td>先「撤回」，改完重新提交</td></tr>
+      <tr><td>质检员已领取</td><td>不能</td><td>已被锁定，等审核结果；有问题联系质检员退回</td></tr>
+      <tr><td>审核通过</td><td>不能</td><td>已归档。真要更正，联系管理员处理</td></tr>
+      <tr><td>审核退回</td><td>只有被退回的行能改</td><td>直接改那几行，重新提交</td></tr>
+    </table>
+
+    <div class="danger">
+      <b>别做的三件事</b>：① 合同号填错后重新建一份（会变成两份资料，历史记录对不上）；② 一个批次拆成几个合同号传（批次号就没意义了）；③ 附件传成聊天记录截图（必然被退回）。
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ============ 4 ============ -->
+    <h2 id="c4"><span class="no">04</span>质检员：领取任务与审核</h2>
+    <p class="lead"><span class="role r-qc">质检员</span> 任务不是分给你的，是自己从公共池里领的。领了就是你的，别人只能看不能动。</p>
+
+    <h3>4.1 完整流程</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">供应商提交</span><span class="d">自动进入公共池</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">2</span><span class="t">领取任务</span><span class="d">锁定到你名下<br>其他人变只读</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">逐产品审核</span><span class="d">看字段、看附件<br>每个产品单独判断</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">给结论</span><span class="d">通过 / 退回<br>退回必须写原因</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">提交结论</span><span class="d">供应商立刻收到通知</span></div>
+    </div>
+    <div class="flow-cap">审核主流程 · 从领取到提交，默认时限 4 小时</div>
+
+    <div class="fork">中间随时可能发生的两件事</div>
+    <div class="flow">
+      <div class="step warn"><span class="n">情况 A</span><span class="t">退回公共池</span><span class="d">主动放弃，已填内容保留为草稿</span></div>
+      <div class="arw">／</div>
+      <div class="step bad"><span class="n">情况 B</span><span class="t">超时被收回</span><span class="d">4 小时未提交<br>系统自动释放并通知你</span></div>
+    </div>
+
+    <h3>4.2 领取与处理规则</h3>
+    <table>
+      <tr><th style="width:150px;">规则</th><th>说明</th></tr>
+      <tr><td>谁能领</td><td>质检员角色的所有人，先到先得。领取是原子操作，两个人同时点只有一个成功。</td></tr>
+      <tr><td>领了之后</td><td>任务锁定到你这，同角色其他人打开只能看，提交按钮不可用。</td></tr>
+      <tr><td>时限</td><td>默认 4 小时（管理员可调）。剩余时间在任务详情页显示，快到点会收到提醒。</td></tr>
+      <tr><td>退回公共池</td><td>点「退回公共池」，任务释放给别人，<b>你填过的内容保留为草稿</b>，下次谁领到可以接着看。</td></tr>
+      <tr><td>超时</td><td>4 小时没提交，系统自动释放回公共池并通知你。不是惩罚，是防止任务被占住没人干。</td></tr>
+    </table>
+
+    <h3>4.3 审核时看什么</h3>
+    <ol class="steps">
+      <li><b>先看产品与批次对不对</b><span class="hint">配置编码、批次号要和实际到货一致。批次错了，后面结论就挂错地方。</span></li>
+      <li><b>逐项核对检测值</b><span class="hint">字段是供应商按该产品模板填的，对照附件里的报告核一遍。重点看：数值是否落在标准范围内、检测日期是否在有效期内、报告是否盖了检测机构章。</span></li>
+      <li><b>看附件是否清晰</b><span class="hint">看不清就不算通过。退回原因写具体：「硬度检测报告第 2 页数值模糊，无法辨认 HRC 读数」，比「附件不清」有用得多。</span></li>
+      <li><b>逐产品给结论</b><span class="hint">一个合同里可能有 3 个产品，可以 2 个通过、1 个退回。这就是"部分退回"。</span></li>
+      <li><b>确认后提交</b><span class="hint">提交后供应商立刻收到通知，被退回的产品会单独标红显示。提交后不能反悔，要改只能让供应商重新提交。</span></li>
+    </ol>
+
+    <div class="tip">
+      <b>部分退回怎么操作：</b>在审核页每个产品行右侧有「通过 / 退回」两个按钮。点退回会弹出原因输入框，填完这一行就标为退回，其他行保持通过。整单提交后，供应商那边<strong>只有被退回的行可以编辑</strong>，已通过的行锁定只读。
+    </div>
+
+    <h3>4.4 退回原因的写法</h3>
+    <p>退回原因是供应商整改的唯一依据，写不清就会来回返工。参照这个格式：<strong>哪个东西 + 什么问题 + 怎么改</strong>。</p>
+    <table>
+      <tr><th style="width:50%;">不推荐</th><th>推荐</th></tr>
+      <tr><td>附件不清楚</td><td>蹄铁批次 1 的硬度检测报告第 2 页读数模糊，请重新扫描并上传清晰版</td></tr>
+      <tr><td>资料不全</td><td>凸轮轴 1600mm 缺「材质证明书」，请补充后重新提交</td></tr>
+      <tr><td>不对</td><td>蹄铁批次 1 填的 HRC 52，报告实测 HRC 47，请核对后按报告数值更正</td></tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <!-- ============ 5 ============ -->
+    <h2 id="c5"><span class="no">05</span>销售：提交询价单</h2>
+    <p class="lead"><span class="role r-sale">销售</span> 你只管把客户要什么说清楚、附件传上来。价格是别人算的，你看不到成本。</p>
+
+    <h3>5.1 完整流程</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">新建询价</span><span class="d">单号 + 名称<br>+ 附件</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">2</span><span class="t">提交</span><span class="d">采购员收到通知</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">采购处理</span><span class="d">核算成本<br>上传成本附件</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">报价员报价</span><span class="d">结合老板价格<br>上传报价附件</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">你收到结果</span><span class="d">站内信 + 钉钉<br>看报价附件</span></div>
+    </div>
+    <div class="flow-cap">询价主流程 · 你只参与头尾两步，中间不用催</div>
+
+    <h3>5.2 怎么填</h3>
+    <table>
+      <tr><th style="width:130px;">字段</th><th style="width:80px;">必填</th><th>说明</th></tr>
+      <tr><td><b>询价单号</b></td><td>是</td><td>可以含中文，比如 <code>中东-1116-仓栅车</code>。全系统唯一，重复会被拒。</td></tr>
+      <tr><td><b>询价单名称</b></td><td>是</td><td>一句话说清是什么生意，比如「中东客户 40 台仓栅车」。<b>选完附件会自动带入附件名</b>，不用手打。</td></tr>
+      <tr><td>备注</td><td>否</td><td>客户特殊要求、交期、目标价区间等，写清楚能少来回几趟。</td></tr>
+      <tr><td><b>附件</b></td><td>是</td><td>客户询价邮件、规格图纸、BOM 清单。建议直接传原始文件，不要转成截图。</td></tr>
+    </table>
+
+    <h3>5.3 提交后你能做什么</h3>
+    <table>
+      <tr><th style="width:170px;">状态</th><th>你能做什么</th></tr>
+      <tr><td>待处理（采购未领取）</td><td>可以「撤回」修改，改完重新提交。采购已经领了就不能撤回了。</td></tr>
+      <tr><td>采购处理中</td><td>只能看进度，不能改。有补充信息请线下沟通。</td></tr>
+      <tr><td>待报价</td><td>等报价员处理，通常当天出结果。</td></tr>
+      <tr><td>已报价</td><td>能看<b>报价附件</b>（对客户的报价），<b>看不到成本附件</b>——这是系统层面拦的。</td></tr>
+    </table>
+
+    <div class="warnbox">
+      <b>看不到成本是设计，不是 bug。</b>销售账号请求成本附件的接口会直接返回无权限，前端也没有入口。需要知道底价时，走线下沟通或由老板决定是否披露。
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ============ 6 ============ -->
+    <h2 id="c6"><span class="no">06</span>采购员：处理询价</h2>
+    <p class="lead"><span class="role r-buy">采购员</span> 所有销售提交的询价单你都能看到，但同一单同一时间只有一个人能处理。</p>
+
+    <h3>6.1 完整流程</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">看全部询价</span><span class="d">所有销售的都在这</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">2</span><span class="t">领取任务</span><span class="d">锁定到本人<br>8 小时时限</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">下载附件</span><span class="d">看客户要什么</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">核算成本</span><span class="d">上传成本附件<br>（销售看不到）</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">提交</span><span class="d">报价员收到通知</span></div>
+    </div>
+    <div class="flow-cap">采购处理流程 · 提交后仍可撤回重做，会生成新版本</div>
+
+    <h3>6.2 关键规则</h3>
+    <table>
+      <tr><th style="width:150px;">规则</th><th>说明</th></tr>
+      <tr><td>可见范围</td><td>所有询价单你都能看，包括别人正在处理的（只读）。</td></tr>
+      <tr><td>领取</td><td>点「领取任务」后锁定，其他采购员只能看。默认 8 小时时限。</td></tr>
+      <tr><td>不改原件</td><td>你<b>不能修改</b>销售提交的询价单内容。发现写错了，退回让销售改。</td></tr>
+      <tr><td>成本附件</td><td>只有你、报价员、老板能看。销售和其他角色看不到。</td></tr>
+      <tr><td>多版本</td><td>提交后可以撤回重新处理，每次提交生成 v1、v2、v3…，历史版本都能查，不会被覆盖。</td></tr>
+      <tr><td>撤回限制</td><td>报价员一旦开始报价，就不能再撤回了。</td></tr>
+    </table>
+
+    <div class="tip">
+      <b>为什么要版本而不是覆盖：</b>报价改了三轮，最后客户问「第二版为什么比第一版贵 8%」，得能翻出第二版来对。所以每次提交都是新版本，旧版本永久保留。
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ============ 7 ============ -->
+    <h2 id="c7"><span class="no">07</span>报价员：上传报价</h2>
+    <p class="lead"><span class="role r-quote">报价员</span> 采购把成本算完了，你来结合老板给的价格出对客户的报价。</p>
+
+    <h3>7.1 完整流程</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">待报价列表</span><span class="d">采购处理完的会到这</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">2</span><span class="t">看成本附件</span><span class="d">+ 老板给的价格意见</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">3</span><span class="t">上传报价附件</span><span class="d">对客户的报价单</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">提交</span><span class="d">销售收到通知</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">销售反馈后改价</span><span class="d">重新提交为 v2、v3</span></div>
+    </div>
+    <div class="flow-cap">报价流程 · 同样是多版本，历史报价不会被覆盖</div>
+
+    <h3>7.2 关键规则</h3>
+    <table>
+      <tr><th style="width:150px;">规则</th><th>说明</th></tr>
+      <tr><td>能看到什么</td><td>询价单全文、销售附件、采购成本附件、历史报价版本。</td></tr>
+      <tr><td>多版本</td><td>每次提交生成新版本（v1、v2…），销售默认看到最新版，也能翻历史。</td></tr>
+      <tr><td>改价</td><td>销售反馈客户嫌贵，直接重新上传报价并提交，自动成为新版本，不用删旧的。</td></tr>
+      <tr><td>通知</td><td>提交后销售立刻收到站内信 + 钉钉，内容含单号与版本号。</td></tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <!-- ============ 8 ============ -->
+    <h2 id="c8"><span class="no">08</span>老板：看全局</h2>
+    <p class="lead"><span class="role r-boss">老板</span> 全部模块、全部数据都能看，包括成本与报价。日常主要看三件事。</p>
+
+    <h3>8.1 日常看什么</h3>
+    <table>
+      <tr><th style="width:180px;">看哪里</th><th>能看出什么</th></tr>
+      <tr><td>质检总览 / 公共池</td><td>有多少单没人领、最长等了多久。超过 2 小时系统会主动提醒。</td></tr>
+      <tr><td>询价总览</td><td>每单卡在谁手里、停留了多久、成本与报价的差额。</td></tr>
+      <tr><td>供应商档案 → 质检记录</td><td>某供应商历次退回情况。同一类问题反复出现的，谈判时有据可依。</td></tr>
+    </table>
+
+    <div class="flow">
+      <div class="step start"><span class="n">入口</span><span class="t">询价总览</span><span class="d">全部单子一盘棋</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">动作</span><span class="t">看卡点</span><span class="d">谁手里、停多久</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">例外</span><span class="t">强制释放任务</span><span class="d">人休假/离职时用<br>需单独授权</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">结果</span><span class="t">任务回公共池</span><span class="d">原领取人会收到通知</span></div>
+    </div>
+    <div class="flow-cap">干预流程 · 强制释放属于"例外操作"，每次都会留审计记录</div>
+
+    <div class="warnbox">
+      老板默认<strong>能看但不能改业务数据</strong>：能看成本、报价、全部单据，但不能替质检员下结论、替销售改询价单。能改的只有「强制释放任务」这类管理动作，而且要管理员单独开权限。
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ============ 9 ============ -->
+    <h2 id="c9"><span class="no">09</span>管理员：日常管理</h2>
+    <p class="lead"><span class="role r-admin">管理员</span> 这一章管的是"平台本身"：谁能进来、产品长什么样、字段要填什么、通知发给谁。</p>
+
+    <h3>9.1 建员工账号</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">选方式</span><span class="d">单个新建<br>或 Excel 批量</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">2</span><span class="t">填手机号</span><span class="d">手机号=登录账号<br>全库唯一</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">分角色</span><span class="d">可多选，权限取并集</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">4</span><span class="t">告知初始密码</span><span class="d">对方首次登录强制改</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">对方绑定钉钉</span><span class="d">绑定后才能收手机通知</span></div>
+    </div>
+    <div class="flow-cap">建账号流程 · 供应商账号同样由这里创建，不开放注册</div>
+
+    <table>
+      <tr><th style="width:150px;">要点</th><th>说明</th></tr>
+      <tr><td>Excel 批量导入</td><td>必须下载平台提供的模板，自己排版的文件会被拒。重复手机号的行<b>跳过不入库，其余照常导入</b>，最后给你一份失败明细（行号 + 手机号 + 原因），改完可以只导失败的那几行。</td></tr>
+      <tr><td>供应商账号</td><td>要选所属供应商企业。供应商之间数据完全隔离，互相看不到。</td></tr>
+      <tr><td>停用与离职</td><td>员工离职直接「停用」，账号立即无法登录、正在用的会话立刻失效、通知停止推送。不要删除，历史单据上还要显示是谁做的。</td></tr>
+      <tr><td>重置密码</td><td>忘了密码由你重置，对方下次登录仍要强制改密。密码看不了明文，只能重置。</td></tr>
+    </table>
+
+    <h3>9.2 配产品（两级结构）</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">建产品族</span><span class="d">如"蹄铁""凸轮轴"<br>字段挂在这一层</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">2</span><span class="t">建配置编码</span><span class="d">如 PT-002-W220<br>编码唯一</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">填规格参数</span><span class="d">长度/载重/材质</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">配检测字段</span><span class="d">该族要验什么</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">供应商可选</span><span class="d">上传时按编码选型号</span></div>
+    </div>
+    <div class="flow-cap">产品配置流程 · 编码代表确定的规格，规格变了就发新版本</div>
+
+    <table>
+      <tr><th style="width:160px;">场景</th><th>怎么处理</th></tr>
+      <tr><td>同一产品不同规格</td><td>建<b>新的配置编码</b>（如 1600mm 和 1800mm 是两个编码），不要在一个编码下改来改去。</td></tr>
+      <tr><td>某规格改设计了</td><td>对原编码发<b>新版本</b>，旧版本保留（历史单据要用它解释当时填的参数）。</td></tr>
+      <tr><td>长期并行供货</td><td>两个规格都在供，就两个编码并存，各自标记为"当前版本"。</td></tr>
+      <tr><td>产品很多（上百个）</td><td>字段配置页左侧是产品族列表，支持中文搜索、只看未配置、批量复制配置到多个产品。</td></tr>
+    </table>
+
+    <h3>9.3 配质检字段</h3>
+    <p>字段挂在<strong>产品族</strong>上，同一族下的所有配置共用一套检测项。分三组：</p>
+    <table>
+      <tr><th style="width:130px;">分组</th><th>里面放什么</th></tr>
+      <tr><td><b>单据级</b></td><td>合同号这类整份资料共用的字段，锁定不可删。</td></tr>
+      <tr><td><b>检测项</b></td><td>这个产品具体要验什么：硬度、尺寸、镀层厚度、材质……可设必填、数值范围、单位。</td></tr>
+      <tr><td><b>通用</b></td><td>检测日期、检测机构、附件、备注。</td></tr>
+    </table>
+
+    <div class="tip">
+      <b>配完记得检查顺序。</b>字段顺序就是供应商看到的填写顺序，按报告的阅读习惯排（先外观、再尺寸、最后性能），能明显减少他们填错。
+    </div>
+
+    <h3>9.4 角色与按钮权限</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">选角色</span><span class="d">内置 7 个不可删<br>可自建新角色</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">2</span><span class="t">勾权限</span><span class="d">模块 → 页面 → 按钮<br>三级</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">保存生效</span><span class="d">在线用户下次刷新即生效</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">4</span><span class="t">日志可查</span><span class="d">谁改了什么权限</span></div>
+    </div>
+    <div class="flow-cap">权限配置流程 · 改权限不需要开发介入，也不需要重启</div>
+
+    <table>
+      <tr><th style="width:150px;">规则</th><th>说明</th></tr>
+      <tr><td>内置角色</td><td>供应商、质检员、销售、采购员、报价员、老板、管理员，<b>不可删除</b>，但可以调权限。</td></tr>
+      <tr><td>自定义角色</td><td>可以新建（比如"质检主管"），也可以删除。删除时会告诉你影响几个人。</td></tr>
+      <tr><td>删除的后果</td><td>删完角色，相关人员<b>立即失去该角色的权限</b>；如果某人因此一个角色都不剩，账号变成「待分配角色」并禁止登录，直到你给他重新分配。</td></tr>
+      <tr><td>多角色</td><td>一个人可以有几个角色，权限<b>取并集</b>。比如既是采购员又是报价员，两边的功能都能用。</td></tr>
+    </table>
+
+    <h3>9.5 配通知</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">1</span><span class="t">填凭证</span><span class="d">钉钉 ClientID/Secret<br>AgentId</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">2</span><span class="t">发测试</span><span class="d">只发给管理员本人</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">3</span><span class="t">配接收人</span><span class="d">按节点选角色或人</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">4</span><span class="t">改文案</span><span class="d">模板 + 变量</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">5</span><span class="t">看队列</span><span class="d">额度、积压、待推送</span></div>
+    </div>
+    <div class="flow-cap">通知配置五步 · 站内信固定开启，无法关闭</div>
+
+    <table>
+      <tr><th style="width:160px;">页签</th><th>管什么</th></tr>
+      <tr><td>渠道配置</td><td>钉钉应用的凭证、启用开关。改完会清缓存，建议立刻发一条测试消息验证。</td></tr>
+      <tr><td>节点接收人</td><td>每个流程节点通知给谁。<b>按角色配，不写手机号</b>——人事变动自动生效。</td></tr>
+      <tr><td>消息模板</td><td>每个场景的消息标题与正文，变量用 <code>{{contract_no}}</code> 这种占位符。写错变量保存时就报错，不会等到发出去才发现是空白。</td></tr>
+      <tr><td>发送队列</td><td>本月发了多少 / 上限 1 万、队列多长、超额待推送多少。<b>月底要盯这一页</b>。</td></tr>
+    </table>
+
+    <div class="warnbox">
+      <b>两个容易踩的坑</b>：① 测试消息只发给你自己，不会发给别人，所以"测试成功"只说明通道通，不代表接收人配对了；② 改完凭证一定要点保存，只填不保存等于没改。
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ============ 10 ============ -->
+    <h2 id="c10"><span class="no">10</span>消息中心与通知规则</h2>
+    <p class="lead">所有角色都该看这一章。通知的规则比较特殊，不了解容易以为"系统没发"。</p>
+
+    <h3>10.1 一条通知的两条路</h3>
+    <div class="flow">
+      <div class="step start"><span class="n">起点</span><span class="t">业务发生</span><span class="d">提交/退回/报价…</span></div>
+      <div class="arw">→</div>
+      <div class="step end"><span class="n">路 1</span><span class="t">站内信</span><span class="d">立刻写、立刻能看到<br><b>每条都有，不可关闭</b></span></div>
+      <div class="arw">＋</div>
+      <div class="step"><span class="n">路 2</span><span class="t">进发送队列</span><span class="d">排队，每秒最多 1 条</span></div>
+      <div class="arw">→</div>
+      <div class="step"><span class="n">判断</span><span class="t">本月额度够吗</span><span class="d">上限 1 万条</span></div>
+      <div class="arw">→</div>
+      <div class="step warn"><span class="n">结果</span><span class="t">够→发钉钉<br>不够→待推送</span><span class="d">待推送由管理员手动发</span></div>
+    </div>
+    <div class="flow-cap">通知链路 · 站内信永远先到，手机推送是"额外提醒"</div>
+
+    <h3>10.2 为什么手机没响</h3>
+    <p>按可能性排序，逐条排查：</p>
+    <table>
+      <tr><th style="width:170px;">原因</th><th>怎么解决</th></tr>
+      <tr><td>没绑定钉钉/微信</td><td>个人设置 → 通知绑定。没绑的人只能收到站内信。</td></tr>
+      <tr><td>本月通知额度用完了</td><td>钉钉每月上限 1 万条，用完后新消息不再自动发，转「待推送池」，管理员手动推送后才发。找管理员确认。</td></tr>
+      <tr><td>正在排队</td><td>系统每秒只发 1 条，集中爆发时会积压。稍等几分钟。</td></tr>
+      <tr><td>免打扰时段</td><td>22:00–08:00 只发站内信，不打扰手机。这是刻意的。</td></tr>
+      <tr><td>钉钉那头的问题</td><td>手机通知权限关了、钉钉免打扰、没加入企业组织。这几种系统查不到，需要自己检查手机。</td></tr>
+    </table>
+
+    <div class="tip">
+      <b>最重要的一条心态</b>：<strong>别拿手机通知当唯一依据。</strong>站内信才是"这件事确实发生了"的凭证，手机推送只是提醒。养成每天开工先看一眼右上角铃铛的习惯，能避免绝大多数"没看到"。
+    </div>
+
+    <h3>10.3 消息中心怎么用</h3>
+    <table>
+      <tr><th style="width:150px;">功能</th><th>说明</th></tr>
+      <tr><td>未读数</td><td>右上角铃铛红点，30 秒自动刷新一次，不用手动刷页面。</td></tr>
+      <tr><td>筛选</td><td>全部 / 仅未读 / 质检 / 询价 / 系统。</td></tr>
+      <tr><td>详情</td><td>点开看完整内容，跟手机收到的是<b>同一份文字</b>；同时显示这条的钉钉投递状态（已送达 / 超限未发 / 未绑定）。</td></tr>
+      <tr><td>已读</td><td>点开即已读，也可以一键全部标记已读。</td></tr>
+      <tr><td>保留</td><td><b>永久保留，不自动删除。</b>出争议时能查到"当时通知里到底写了什么"。</td></tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <!-- ============ 11 ============ -->
+    <h2 id="c11"><span class="no">11</span>常见问题 FAQ</h2>
+    <p class="lead">按被问到的频率排序。找不到答案的，先问本部门主管，再问系统管理员。</p>
+
+    <h4>账号与登录</h4>
+    <div class="faq"><div class="q">密码忘了怎么办？</div><div class="a">找管理员重置。系统看不了你的原密码（存的是加密后的值），只能重置。重置后你下次登录会被要求改新密码。</div></div>
+    <div class="faq"><div class="q">提示「账号或密码错误」，但密码肯定对</div><div class="a">可能是连续输错 5 次被锁定了，锁 30 分钟。系统不会告诉你是"锁定了"（防止别人试探），所以看起来像密码错。等半小时，或找管理员解锁。</div></div>
+    <div class="faq"><div class="q">能不能自己注册账号？</div><div class="a">不能。所有账号（含供应商）都由公司创建，手机号就是账号，也不支持改。</div></div>
+    <div class="faq"><div class="q">为什么我看不到某个菜单？</div><div class="a">你的角色没有这个权限。找管理员在「角色与按钮权限」里勾上，保存后刷新页面就有。硬输网址也进不去，接口那层同样会拦。</div></div>
+    <div class="faq"><div class="q">换手机号了怎么办？</div><div class="a">找管理员改。手机号是账号，不能自己改，改完通知也要重新绑定。</div></div>
+
+    <h4>质检资料</h4>
+    <div class="faq"><div class="q">提示「该合同号已存在」</div><div class="a">说明这个合同号的资料已经建过了。去列表里搜这个号，打开那份继续编辑，<b>不要换个号重建</b>——重建会产生两份资料，历史记录就对不上了。</div></div>
+    <div class="faq"><div class="q">批次号到底填什么？</div><div class="a">同一合同同一产品的第几批货，从 1 开始。只交一批就填 1。分批交货必须分开填，因为每批要单独出质检结论。</div></div>
+    <div class="faq"><div class="q">一个合同里有 3 个产品，要建 3 份资料吗？</div><div class="a">不用。建 1 份资料（1 个合同号），在里面加 3 行产品。每个产品单独填字段、单独传附件、单独出结论。</div></div>
+    <div class="faq"><div class="q">提交后发现填错了</div><div class="a">质检员还没领取的话，点「撤回」改完重提；已经被领取了就改不了，联系质检员退回。已通过的资料不能改。</div></div>
+    <div class="faq"><div class="q">附件最大能传多大？</div><div class="a">单个 50MB，支持 PDF、JPG、PNG。超过就压缩或拆分，但别压到看不清数值——看不清一定会被退回。</div></div>
+    <div class="faq"><div class="q">被退回了，是不是要整个合同重传？</div><div class="a">不用。只有被退回的那几行可以编辑，已通过的行锁定只读。改完重新提交，已通过的不受影响。</div></div>
+
+    <h4>任务与询价</h4>
+    <div class="faq"><div class="q">任务被别人领走了怎么办？</div><div class="a">等下一个。领取是"先到先得 + 原子操作"，两个人同时点只有一个成功，不会出现两个人都在处理同一单。别人领了你可以只读查看。</div></div>
+    <div class="faq"><div class="q">任务超时被收回了，我做的工作还在吗？</div><div class="a">在。已填内容保留为草稿，其他人领到能看到。你再从公共池领回来也可以接着做。</div></div>
+    <div class="faq"><div class="q">销售为什么看不到成本附件？</div><div class="a">这是设计。销售账号的接口里根本不返回成本字段，前端也没有入口。需要知道底价时走线下沟通，或由老板决定是否披露。</div></div>
+    <div class="faq"><div class="q">询价单号能用中文吗？</div><div class="a">能。比如「中东-1116-仓栅车」。单号和名称都是必填，名称会自动带入附件名。</div></div>
+    <div class="faq"><div class="q">报价改了好几版，客户问第二版多少钱，哪里看？</div><div class="a">询价单详情里有「版本历史」，每次提交都是独立版本（v1、v2…），旧版本永久保留，不会被覆盖。</div></div>
+
+    <h4>通知</h4>
+    <div class="faq"><div class="q">钉钉没收到通知</div><div class="a">先在消息中心确认这条消息是否存在（存在说明系统发了）。然后按顺序查：是否绑定了钉钉、手机通知权限是否开启、是否在免打扰时段、本月额度是否用完。前四项自己能查，最后一项找管理员。</div></div>
+    <div class="faq"><div class="q">为什么通知是一条一条慢慢来的？</div><div class="a">钉钉有调用频率限制，平台按每秒 1 条排队发送，避免被限流封掉。集中爆发时会积压几分钟，属正常现象。</div></div>
+    <div class="faq"><div class="q">本月通知额度用完了会怎样？</div><div class="a">钉钉不再自动发，消息进「待推送池」，<b>站内信照常发</b>，所以不会漏事。管理员可以手动推送，手动推送能突破额度，但仍然按每秒 1 条发。</div></div>
+    <div class="faq"><div class="q">能不能只发站内信、不推手机？</div><div class="a">不能单独关闭站内信（它是强制副本），但可以在免打扰时段内只收站内信。也可以在个人设置里暂停钉钉推送（该功能视上线配置而定）。</div></div>
+
+    <h4>其他</h4>
+    <div class="faq"><div class="q">一个人能有多个角色吗？</div><div class="a">能，权限取并集。比如既是采购员又是报价员，两边功能都能用。管理员在用户详情里可以加多个角色。</div></div>
+    <div class="faq"><div class="q">操作记录能删吗？</div><div class="a">不能。谁在什么时候改了什么、改前改后是什么，全部落库，管理员也删不了。这是为了出问题时能查清责任。</div></div>
+    <div class="faq"><div class="q">手机上能用吗？</div><div class="a">能，浏览器直接打开就行，界面会自适应。但上传附件、批量操作建议用电脑。</div></div>
+    <div class="faq"><div class="q">数据能导出吗？</div><div class="a">列表页支持导出当前筛选结果为 Excel。附件需要逐个下载，或由管理员从存储里批量取。</div></div>
+
+    <div class="divider"></div>
+
+    <!-- ============ 12 ============ -->
+    <h2 id="c12"><span class="no">12</span>附录：状态与术语</h2>
+
+    <h3>12.1 质检资料状态</h3>
+    <table>
+      <tr><th style="width:130px;">状态</th><th style="width:150px;">谁能操作</th><th>说明</th></tr>
+      <tr><td>草稿</td><td>供应商</td><td>还没提交，可随意改、可删。不通知任何人。</td></tr>
+      <tr><td>待审核（公共池）</td><td>供应商可撤回；质检员可领取</td><td>已提交，等质检员领取。</td></tr>
+      <tr><td>审核中</td><td>仅领取人</td><td>已被某人领取，其他人只读。</td></tr>
+      <tr><td>部分通过</td><td>供应商</td><td>有的产品过了、有的被退回。只改被退回的行。</td></tr>
+      <tr><td>已通过</td><td>—</td><td>归档，不可编辑。</td></tr>
+      <tr><td>已退回</td><td>供应商</td><td>全部产品被退回，按原因整改后重新提交。</td></tr>
+    </table>
+
+    <h3>12.2 询价单状态</h3>
+    <table>
+      <tr><th style="width:130px;">状态</th><th style="width:170px;">下一步谁做</th><th>说明</th></tr>
+      <tr><td>待处理</td><td>采购员领取</td><td>销售刚提交，还没人领。</td></tr>
+      <tr><td>采购处理中</td><td>采购员</td><td>已领取，正在核算成本。</td></tr>
+      <tr><td>待报价</td><td>报价员</td><td>采购已提交成本，等报价。</td></tr>
+      <tr><td>已报价</td><td>销售</td><td>报价已出，销售可看报价附件。</td></tr>
+      <tr><td>已撤回</td><td>原操作人</td><td>采购或销售主动撤回，可重新提交。</td></tr>
+    </table>
+
+    <h3>12.3 术语表</h3>
+    <table>
+      <tr><th style="width:160px;">术语</th><th>意思</th></tr>
+      <tr><td><b>公共池</b></td><td>还没人领取的任务集合，谁都可以领，领了就锁定。</td></tr>
+      <tr><td><b>领取</b></td><td>把任务认领到自己名下，别人变只读。不是分配，是自己抢。</td></tr>
+      <tr><td><b>批次号</b></td><td>同一合同同一产品的第几批货，从 1 开始，必填。</td></tr>
+      <tr><td><b>配置编码</b></td><td>产品具体规格的唯一编号，如 <code>CP-001-L16-HD</code>。规格不同编码不同。</td></tr>
+      <tr><td><b>产品族</b></td><td>产品大类（蹄铁、凸轮轴），质检字段挂在产品族上，同族共用一套检测项。</td></tr>
+      <tr><td><b>部分退回</b></td><td>一个合同里只退回部分产品，其余通过。</td></tr>
+      <tr><td><b>版本</b></td><td>采购成本或对外报价的第几次提交，v1、v2…，旧版永久保留。</td></tr>
+      <tr><td><b>站内信</b></td><td>平台内部的消息记录，每条通知必有一份，永久保留。</td></tr>
+      <tr><td><b>待推送池</b></td><td>钉钉月度额度用完后暂存的消息，等管理员手动推送。</td></tr>
+      <tr><td><b>强制释放</b></td><td>管理员或老板把别人领取的任务强行收回公共池，属例外操作，留审计记录。</td></tr>
+    </table>
+
+    <h3>12.4 遇到问题找谁</h3>
+    <table>
+      <tr><th style="width:200px;">问题类型</th><th>找谁</th></tr>
+      <tr><td>登录不上、密码、权限</td><td>系统管理员</td></tr>
+      <tr><td>质检结论有异议</td><td>对应质检员 → 质检主管</td></tr>
+      <tr><td>询价进度、报价</td><td>对应采购员 / 报价员</td></tr>
+      <tr><td>通知收不到、额度不够</td><td>系统管理员（看「发送队列」页）</td></tr>
+      <tr><td>系统报错、页面打不开</td><td>系统管理员，附上截图和操作时间</td></tr>
+    </table>
+
+    <div class="tagline">BYF·聚途平台 · 用户使用手册 V1.0 · 2026-11-16<br>聚货成途 · 信达万里</div>
+
+  </div><!-- /body -->
+</div><!-- /wrap -->
+</body>
+</html>

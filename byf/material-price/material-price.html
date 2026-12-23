@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>材料价格与到厂成本核算 · 半挂车汽配</title>
+<style>
+  :root{
+    --primary:#2563eb; --primary-d:#1d4ed8; --bg:#f5f7fa; --card:#ffffff;
+    --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; --head:#f0f4f9;
+    --green:#16a34a; --green-bg:#e8f5ec; --red:#dc2626; --red-bg:#fdecec;
+    --amber:#d97706; --amber-bg:#fdf3e2; --shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+  .top{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+  .top-in{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .brand h1{font-size:18px;font-weight:700}
+  .brand p{font-size:12px;color:var(--muted);margin-top:2px}
+  .save-tip{font-size:12px;color:var(--muted)}
+  .nav{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+  .nav button{border:0;background:transparent;padding:11px 16px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  .nav button.active{color:var(--primary);font-weight:600;border-bottom-color:var(--primary)}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px}
+  .page{display:none}.page.active{display:block}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h2{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .card h2 .left{display:flex;align-items:center;gap:8px}
+  .card h2 .left::before{content:"";width:3px;height:15px;background:var(--primary);border-radius:2px}
+  .desc{font-size:12px;color:var(--muted);margin-bottom:16px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;background:#fff;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+  .btn{border:0;border-radius:6px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:500}
+  .btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-d)}
+  .btn-g{background:#fff;color:var(--text);border:1px solid var(--border)}.btn-g:hover{background:var(--bg)}
+  .btn-d{background:var(--red-bg);color:var(--red);border:1px solid #f5c6c6}.btn-d:hover{background:#fbdada}
+  .btn-ok{background:var(--green-bg);color:var(--green);border:1px solid #bbe6c6}.btn-ok:hover{background:#d3efda}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+  .row>*{flex:1;min-width:120px}
+  .row .fix{flex:0 0 auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--head);font-weight:600;color:#374151;white-space:nowrap}
+  tbody tr:hover{background:#fafbfe}
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500}
+  .tag-g{background:var(--green-bg);color:var(--green)}.tag-r{background:var(--red-bg);color:var(--red)}.tag-a{background:var(--amber-bg);color:var(--amber)}.tag-b{background:#eef2f7;color:#475569}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+  .kpi .lbl{font-size:12px;color:var(--muted)}
+  .kpi .val{font-size:23px;font-weight:700;margin-top:6px}
+  .kpi .sub{font-size:11px;color:var(--muted);margin-top:4px}
+  .result{background:linear-gradient(135deg,#eff6ff,#f8fbff);border:1px solid #bfdbfe;border-radius:10px;padding:20px;margin-top:16px}
+  .result h3{font-size:14px;margin-bottom:14px;color:#1e3a8a}
+  .res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .res-item{background:#fff;border:1px solid #dbeafe;border-radius:8px;padding:12px 14px}
+  .res-item .lbl{font-size:12px;color:var(--muted)}
+  .res-item .val{font-size:19px;font-weight:700;margin-top:4px}
+  .res-item.hl{background:#1e40af;border-color:#1e40af}.res-item.hl .lbl{color:#bfdbfe}.res-item.hl .val{color:#fff}
+  .cmp{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cmp-item{padding:14px 16px;border-radius:8px;font-size:13px}
+  .cmp-item.good{background:var(--green-bg);color:var(--green)}.cmp-item.bad{background:var(--red-bg);color:var(--red)}.cmp-item.neutral{background:var(--bg);color:var(--muted)}
+  .cmp-item .t{font-weight:700;font-size:13px;margin-bottom:6px}
+  .cmp-item .d{font-size:12px;opacity:.9;line-height:1.7}
+  .empty{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .filters>*{min-width:120px;flex:1}
+  canvas{width:100%;height:340px;border:1px solid var(--border);border-radius:8px;background:#fff}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+  .note{font-size:12px;color:var(--amber);background:var(--amber-bg);padding:10px 12px;border-radius:6px;margin-top:12px}
+  .note-blue{font-size:12px;color:#1e40af;background:#eff6ff;padding:10px 12px;border-radius:6px;margin-top:12px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .sec-tag{font-size:11px;color:var(--muted);font-weight:500}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600;white-space:nowrap}
+  .badge-real{background:var(--green-bg);color:var(--green)}
+  .badge-ref{background:var(--amber-bg);color:var(--amber)}
+  .badge-base{background:#eef2ff;color:#4f46e5}
+  .badge-none{background:var(--red-bg);color:var(--red)}
+  .divider{border-top:1px dashed var(--border);margin:18px 0}
+  .scroll{max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+  .scroll table th{position:sticky;top:0;z-index:2}
+  @media(max-width:900px){.g4,.res-grid,.kpis{grid-template-columns:repeat(2,1fr)}.g3,.g2,.two-col,.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>材料价格与到厂成本核算</h1>
+      <p>半挂车汽配 · 钢材 / 铝材 / 铜材　<span id="saveState" class="save-tip">（数据保存在本机浏览器）</span></p>
+    </div>
+    <div class="save-tip">独立验证版 · 后续嵌入聚途平台</div>
+  </div>
+  <div class="nav" id="nav">
+    <button data-page="calc" class="active">到厂成本核算</button>
+    <button data-page="trend">价格走势</button>
+    <button data-page="verify">手动核准</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 到厂成本核算 -->
+  <section class="page active" id="page-calc">
+    <div class="card">
+      <h2><span class="left">核算一笔到厂成本</span><span class="sec-tag">① 选材料 → ② 带行情价 → ③ 选运费 → ④ 比价</span></h2>
+      <p class="desc">行情价取所选条件下报价日期最新的一条；运费优先用你填的实际运费，未填用线路预估价。</p>
+      <div class="grid g4">
+        <div><label>金属大类</label><select id="c-cat"></select></div>
+        <div><label>材料牌号</label><select id="c-grade"></select></div>
+        <div><label>地区</label><select id="c-region"></select></div>
+        <div><label>规格</label><select id="c-spec"></select></div>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div><label>运费线路</label><select id="c-route"></select></div>
+        <div><label>实际运费（元/吨，可空）</label><input id="c-freight" type="number" step="0.01" placeholder="留空用线路预估"></div>
+        <div><label>实际成交价（元/吨，可空）</label><input id="c-deal" type="number" step="0.01" placeholder="供应商实际报价"></div>
+        <div><label>报价单材料价（可空）</label><select id="c-quote"></select></div>
+      </div>
+      <div class="grid g4" style="margin-top:14px">
+        <div><label>采购数量（吨，可空）</label><input id="c-qty" type="number" step="0.001" placeholder="用于算总差额"></div>
+      </div>
+      <div class="result" id="calcResult" style="display:none">
+        <h3>核算结果</h3>
+        <div class="res-grid">
+          <div class="res-item"><div class="lbl">当前行情价（含税）</div><div class="val" id="r-market">—</div></div>
+          <div class="res-item"><div class="lbl">运费（<span id="r-ftype">预估</span>）</div><div class="val" id="r-freight">—</div></div>
+          <div class="res-item hl"><div class="lbl">估算到厂成本</div><div class="val" id="r-est">—</div></div>
+          <div class="res-item"><div class="lbl">实际成交价</div><div class="val" id="r-deal">—</div></div>
+        </div>
+        <div class="cmp">
+          <div class="cmp-item neutral" id="r-cmp1"><div class="t">行情价 vs 实际成交价</div><div class="d">填成交价后显示</div></div>
+          <div class="cmp-item neutral" id="r-cmp2"><div class="t">报价单材料价 vs 实际成交价</div><div class="d">填成交价并选已核准报价后显示</div></div>
+        </div>
+        <div class="desc" style="margin:12px 0 0" id="r-source"></div>
+      </div>
+      <div class="note" id="calcHint">提示：报价单材料价只列出<b>已核准</b>的记录；行情价、成交价、报价价三价并列，红色=买贵/超报价，绿色=买便宜/低于报价。</div>
+    </div>
+  </section>
+
+  <!-- 价格走势 -->
+  <section class="page" id="page-trend">
+    <div class="card">
+      <h2><span class="left">价格走势</span><span class="sec-tag">按报价日期画折线</span></h2>
+      <p class="desc">三条线分别是行情价、实际成交价、已核准的报价单材料价，用来看历史涨跌和三价差距。</p>
+      <div class="filters">
+        <select id="t-cat"><option value="">全部大类</option></select>
+        <select id="t-grade"><option value="">全部牌号</option></select>
+        <input id="t-region" placeholder="地区（可空）">
+        <button class="btn btn-p btn-sm" id="btnDraw">绘制走势</button>
+      </div>
+      <div style="margin-top:16px"><canvas id="trendCanvas"></canvas></div>
+      <div class="legend" id="trendLegend"></div>
+      <div id="trendEmpty" class="empty" style="display:none">没有匹配的价格记录，先去「手动核准」登记几条。</div>
+    </div>
+  </section>
+
+  <!-- 手动核准 -->
+  <section class="page" id="page-verify">
+    <div class="card">
+      <h2><span class="left">① 报价单材料价登记与核准</span><span class="sec-tag" id="quotaStat"></span></h2>
+      <p class="desc">报价单里的材料价外部拿不到，人工登记后须点「核准」才生效；未核准的不进入核算和走势。</p>
+      <div class="grid g4">
+        <div><label>牌号 *</label><select id="q-grade"></select></div>
+        <div><label>报价单号 *</label><input id="q-no" placeholder="XJ1326100201"></div>
+        <div><label>材料价（元/吨）*</label><input id="q-price" type="number" step="0.01" placeholder="3500"></div>
+        <div><label>报价日期 *</label><input id="q-date" type="date"></div>
+      </div>
+      <div class="grid g3" style="margin-top:14px">
+        <div><label>地区</label><input id="q-region" placeholder="玉环"></div>
+        <div><label>规格</label><input id="q-spec" placeholder="Φ41-60"></div>
+        <div><label>备注</label><input id="q-note" placeholder="客户/项目"></div>
+      </div>
+      <div style="margin-top:16px"><button class="btn btn-p" id="btnAddQuote">登记报价单材料价</button></div>
+      <div class="divider"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>状态</th><th>报价单号</th><th>牌号/规格</th><th>地区</th><th>材料价</th><th>报价日期</th><th>备注</th><th>操作</th></tr></thead>
+          <tbody id="quoteBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2><span class="left">② 行情价登记</span></h2>
+        <p class="desc">外部查到的市场价，登记即入库，不需核准。</p>
+        <div class="grid g2">
+          <div><label>牌号 *</label><select id="p-grade"></select></div>
+          <div><label>地区 *（杭州/玉环…）</label><input id="p-region" placeholder="杭州"></div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          <div><label>钢厂</label><input id="p-mill" placeholder="淮钢"></div>
+          <div><label>规格</label><input id="p-spec" placeholder="Φ41-60"></div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          <div><label>含税价（元/吨）*</label><input id="p-price" type="number" step="0.01" placeholder="3480"></div>
+          <div><label>报价日期 *</label><input id="p-date" type="date"></div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          <div><label>数据性质</label><select id="p-kind"><option value="实价">实价（公开挂牌）</option><option value="参照">参照（同类折算）</option><option value="基准">基准（原料价）</option></select></div>
+          <div><label>来源备注</label><input id="p-src" placeholder="我的钢铁网 12/17"></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn btn-p" id="btnAddPrice">保存行情价</button></div>
+        <div class="divider"></div>
+        <div class="scroll" style="max-height:300px">
+          <table>
+            <thead><tr><th>日期</th><th>牌号</th><th>地区/钢厂</th><th>规格</th><th>价格</th><th>性质</th><th></th></tr></thead>
+            <tbody id="priceBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="left">③ 实际成交价登记</span></h2>
+        <p class="desc">采购真实买价，登记即入库，用于对比是否买贵。</p>
+        <div class="grid g2">
+          <div><label>牌号 *</label><select id="d-grade"></select></div>
+          <div><label>成交价（元/吨）*</label><input id="d-price" type="number" step="0.01" placeholder="3520"></div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          <div><label>地区</label><input id="d-region" placeholder="玉环"></div>
+          <div><label>规格</label><input id="d-spec" placeholder="Φ41-60"></div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          <div><label>采购日期 *</label><input id="d-date" type="date"></div>
+          <div><label>备注（供应商/单号）</label><input id="d-note" placeholder="供应商A"></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn btn-p" id="btnAddDeal">保存成交价</button></div>
+        <div class="divider"></div>
+        <div class="scroll" style="max-height:300px">
+          <table>
+            <thead><tr><th>日期</th><th>牌号</th><th>地区</th><th>成交价</th><th>备注</th><th></th></tr></thead>
+            <tbody id="dealBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="left">④ 运费线路维护</span></h2>
+      <p class="desc">外部没有可靠运费接口，这块自己维护；预估价用于算到厂成本，实际运费在核算页手填。</p>
+      <div class="grid g4">
+        <div><label>出发地 *</label><input id="r-origin" placeholder="青岛"></div>
+        <div><label>目的地 *</label><input id="r-dest" placeholder="梁山"></div>
+        <div><label>里程（km）</label><input id="r-km" type="number" placeholder="476"></div>
+        <div><label>预估运费（元/吨）*</label><input id="r-price" type="number" step="0.01" placeholder="210"></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn btn-p" id="btnAddRoute">保存线路</button></div>
+      <div class="divider"></div>
+      <table>
+        <thead><tr><th>出发地</th><th>目的地</th><th>里程</th><th>预估运费</th><th></th></tr></thead>
+        <tbody id="routeBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="left">⑤ 数据备份与对接</span></h2>
+      <p class="desc">数据存本机浏览器。导出 JSON 按聚途后端表结构组织，以后嵌入平台可直接导入。</p>
+      <div class="grid g3">
+        <div class="kpi"><div class="lbl">材料牌号</div><div class="val" id="s-grade">0</div></div>
+        <div class="kpi"><div class="lbl">行情价 / 报价价 / 成交价</div><div class="val" id="s-price">0 / 0 / 0</div></div>
+        <div class="kpi"><div class="lbl">运费线路</div><div class="val" id="s-route">0</div></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-p fix" id="btnExport">导出 JSON</button>
+        <label class="btn btn-g fix" style="margin:0;cursor:pointer">导入 JSON<input type="file" id="fileImport" accept=".json" style="display:none"></label>
+        <button class="btn btn-g fix" id="btnSample">恢复示例数据</button>
+        <button class="btn btn-d fix" id="btnClear">清空全部</button>
+      </div>
+      <div class="note">导出含 5 张表：material_grade / market_price / quote_material_price / actual_deal / freight_route，字段名与聚途定稿一致，报价价带核准状态。</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "jutu_material_price_v3";
+
+  // ---------- 材料牌号字典（钢材 / 铝材 / 铜材）----------
+  var CATALOG = [
+    // 碳素结构钢
+    ["45#","碳结钢","GB/T699","Φ20-85",1],["Q235B","碳结钢","GB/T700","Φ12-60",1],["Q355B","碳结钢","GB/T1591","Φ12-60",1],
+    ["20#","碳结钢","GB/T699","Φ20-80",0],["60#","碳结钢","GB/T699","Φ20-80",0],["A3","碳结钢","GB/T700","Φ12-60",0],
+    // 合金结构钢
+    ["40Cr","合结钢","GB/T3077","Φ20-90",1],["42CrMo","合结钢","GB/T3077","Φ20-80",1],["35CrMo","合结钢","GB/T3077","Φ20-80",0],
+    ["20CrMnTi","合结钢","GB/T3077","Φ20-60",1],["16MnCr5","合结钢","EN10084","Φ20-60",0],["8620","合结钢","ASTM A29","Φ20-60",0],
+    ["12Cr1MoV","合结钢","GB/T3077","Φ20-80",0],["38CrMoAl","合结钢","GB/T3077","Φ20-80",0],
+    // 弹簧钢
+    ["60Si2Mn","弹簧钢","GB/T1222","Φ20-70",1],["65Mn","弹簧钢","GB/T1222","Φ6-50",1],["50CrVA","弹簧钢","GB/T1222","Φ20-60",0],
+    ["55Cr3","弹簧钢","GB/T1222","Φ20-60",0],["SUP9","弹簧钢","JIS G4801","Φ20-60",0],
+    // 轴承钢
+    ["GCr15","轴承钢","GB/T18254","Φ20-60",1],["GCr15SiMn","轴承钢","GB/T18254","Φ60-120",0],
+    // 不锈钢
+    ["304","不锈钢","GB/T20878","Φ20-80",1],["316","不锈钢","GB/T20878","Φ20-80",0],["201","不锈钢","GB/T20878","Φ20-80",0],
+    ["304L","不锈钢","GB/T20878","Φ20-80",0],["316L","不锈钢","GB/T20878","Φ20-80",0],["430","不锈钢","GB/T20878","Φ20-80",0],
+    ["2Cr13","不锈钢","GB/T1220","Φ20-80",0],
+    // 铸铁铸钢
+    ["QT450-10","球墨铸铁","GB/T1348","—",0],["QT500-7","球墨铸铁","GB/T1348","—",0],["HT200","灰铸铁","GB/T9439","—",0],
+    ["ZG230-450","铸钢","GB/T11352","—",0],
+    // 铝材
+    ["1060","纯铝","GB/T3190","Φ20-100",0],["5052","铝合金","GB/T3190","Φ20-100",1],["5083","铝合金","GB/T3190","Φ20-100",0],
+    ["6061","铝合金","GB/T3190","Φ20-100",1],["6063","铝合金","GB/T3190","Φ20-100",1],["6082","铝合金","GB/T3190","Φ20-100",0],
+    ["7075","铝合金","GB/T3190","Φ20-100",0],["2024","铝合金","GB/T3190","Φ20-100",0],["ADC12","压铸铝","YS/T282","锭",1],
+    ["A356","铸铝","GB/T1173","锭",0],
+    // 铜材
+    ["T1","紫铜","GB/T5231","Φ20-80",0],["T2","紫铜","GB/T5231","Φ20-80",1],["TU1","无氧铜","GB/T5231","Φ20-80",0],
+    ["H59","黄铜","GB/T5232","Φ20-80",0],["H62","黄铜","GB/T5232","Φ20-80",1],["HPb59-1","黄铜","GB/T5232","Φ20-80",0],
+    ["QSn6.5-0.1","锡青铜","GB/T5233","Φ20-80",0],["ZCuSn10Pb1","铸造青铜","GB/T1176","锭",0]
+  ];
+  function buildGrades(){
+    return CATALOG.map(function(r,i){return{id:i+1,name:r[0],category:r[1],standard:r[2],common_spec:r[3],is_common:r[4]};});
+  }
+
+  // ---------- 示例数据（只给查到真实行情的几个钢材预置价）----------
+  function sampleData(){
+    return {
+      grades:buildGrades(),
+      prices:[
+        // —— 碳素结构钢 ——
+        {id:1,grade_id:1,region:"杭州",mill:"杭钢",spec:"Φ30-85",price:3340,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网 12/17 仓库自提"},
+        {id:2,grade_id:1,region:"玉环",mill:"淮钢",spec:"Φ41-60",price:3570,quote_date:"2026-12-14",kind:"实价",src:"我的钢铁网·玉环 12/14"},
+        {id:3,grade_id:1,region:"诸暨",mill:"淮钢",spec:"Φ41-60",price:3480,quote_date:"2026-12-07",kind:"实价",src:"我的钢铁网·绍兴库 12/7"},
+        {id:4,grade_id:2,region:"上海",mill:"",spec:"Φ12-60",price:3250,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·工业普圆 12/17"},
+        {id:5,grade_id:3,region:"上海",mill:"",spec:"Φ12-60",price:3620,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·工业普圆 12/17"},
+        {id:6,grade_id:4,region:"山东",mill:"",spec:"Φ20-80",price:3060,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·山东 12/17"},
+        {id:7,grade_id:5,region:"全国",mill:"济钢",spec:"Φ20-55",price:4690,quote_date:"2026-12-11",kind:"参照",src:"济钢出厂 12/11（20#-55#档，60#无单独挂牌）"},
+        {id:8,grade_id:6,region:"全国",mill:"",spec:"Φ12-60",price:3200,quote_date:"2026-12-17",kind:"参照",src:"按 Q235B 折算，A3 无单独挂牌"},
+        // —— 合金结构钢 ——
+        {id:9,grade_id:7,region:"杭州",mill:"",spec:"Φ20-90",price:3550,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网 12/17"},
+        {id:10,grade_id:7,region:"天津",mill:"",spec:"Φ20-90",price:3600,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·天津 12/17"},
+        {id:11,grade_id:8,region:"无锡",mill:"",spec:"Φ20-80",price:4600,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网 12/17（35/42CrMo 合并价）"},
+        {id:12,grade_id:9,region:"杭州",mill:"沙钢",spec:"Φ20-80",price:4550,quote_date:"2026-12-11",kind:"实价",src:"沙钢 4435 + 无锡 4670 区间"},
+        {id:13,grade_id:10,region:"无锡",mill:"",spec:"Φ20-60",price:3730,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网 12/17"},
+        {id:14,grade_id:10,region:"常州",mill:"",spec:"Φ50",price:3690,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·常州 12/17"},
+        {id:15,grade_id:13,region:"全国",mill:"",spec:"Φ20-80",price:4200,quote_date:"2026-12-17",kind:"参照",src:"零售挂牌 4000-4500 取中"},
+        {id:16,grade_id:14,region:"全国",mill:"",spec:"Φ20-80",price:5650,quote_date:"2026-12-17",kind:"参照",src:"零售挂牌 5500-5800 取中"},
+        // —— 弹簧钢 ——
+        {id:17,grade_id:15,region:"济钢",mill:"济钢",spec:"Φ20-70",price:5110,quote_date:"2026-12-11",kind:"实价",src:"济钢出厂 12/11"},
+        {id:18,grade_id:15,region:"全国",mill:"中天",spec:"Φ20-70",price:4800,quote_date:"2026-12-11",kind:"实价",src:"中天 60Si2MnA 出厂 12/11"},
+        {id:19,grade_id:16,region:"全国",mill:"沙钢",spec:"Φ6-50",price:4040,quote_date:"2026-12-11",kind:"实价",src:"沙钢出厂 12/11"},
+        {id:20,grade_id:16,region:"济钢",mill:"济钢",spec:"Φ6-50",price:4870,quote_date:"2026-12-11",kind:"实价",src:"济钢出厂 12/11"},
+        {id:21,grade_id:17,region:"济钢",mill:"济钢",spec:"Φ20-60",price:5340,quote_date:"2026-12-11",kind:"实价",src:"济钢出厂 12/11"},
+        {id:22,grade_id:18,region:"淮钢",mill:"淮钢",spec:"扁钢",price:4380,quote_date:"2026-12-17",kind:"参照",src:"淮钢扁钢挂牌，圆钢无公开价"},
+        // —— 轴承钢 ——
+        {id:23,grade_id:20,region:"国内",mill:"",spec:"Φ20-60",price:5900,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网 12/17"},
+        {id:24,grade_id:20,region:"国内",mill:"",spec:"连铸",price:4863,quote_date:"2026-12-17",kind:"参照",src:"连铸轴承钢指数 12/17"},
+        // —— 不锈钢 ——
+        {id:25,grade_id:22,region:"杭州",mill:"德龙",spec:"Φ20-80",price:13600,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网 12/17"},
+        {id:26,grade_id:22,region:"全国",mill:"青山",spec:"Φ20-80",price:13400,quote_date:"2026-12-17",kind:"实价",src:"青山报价 12/17"},
+        {id:56,grade_id:23,region:"全国",mill:"青山",spec:"中厚板",price:28300,quote_date:"2026-12-17",kind:"参照",src:"按 316L 中厚板折算，316 无单独挂牌"},
+        {id:27,grade_id:26,region:"全国",mill:"青山",spec:"中厚板",price:28300,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·316L中厚板 12/17"},
+        {id:28,grade_id:24,region:"佛山",mill:"",spec:"冷轧",price:7600,quote_date:"2026-12-09",kind:"实价",src:"佛山冷轧基价 12/9"},
+        {id:29,grade_id:25,region:"全国",mill:"",spec:"Φ20-80",price:13600,quote_date:"2026-12-17",kind:"参照",src:"按 304 折算，304L 无单独挂牌"},
+        {id:30,grade_id:27,region:"无锡",mill:"",spec:"Φ20-80",price:14000,quote_date:"2026-12-17",kind:"参照",src:"430 圆棒零售价，行情页打码"},
+        {id:31,grade_id:28,region:"无锡",mill:"",spec:"Φ20-80",price:12500,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·无锡 12/17"},
+        // —— 铸铁铸钢（基准口径，非成品棒材价）——
+        {id:32,grade_id:29,region:"华东",mill:"",spec:"生铁基准",price:3050,quote_date:"2026-12-17",kind:"基准",src:"Q10 生铁 2890-3230 取中，成品棒材另计"},
+        {id:33,grade_id:30,region:"华东",mill:"",spec:"生铁基准",price:3000,quote_date:"2026-12-17",kind:"基准",src:"Q12 生铁约 3000，成品棒材另计"},
+        {id:34,grade_id:31,region:"全国",mill:"",spec:"铸件",price:3750,quote_date:"2026-12-05",kind:"基准",src:"铸件 2000-5500 视工艺，取中"},
+        // —— 铝材（基准 A00 铝 19890，长江 12/17）——
+        {id:35,grade_id:33,region:"长江",mill:"",spec:"普板",price:21650,quote_date:"2026-12-15",kind:"实价",src:"长江有色·1060普板 12/15"},
+        {id:36,grade_id:34,region:"长江",mill:"",spec:"板",price:23350,quote_date:"2026-12-15",kind:"实价",src:"长江有色·5052板 12/15"},
+        {id:37,grade_id:34,region:"重庆",mill:"",spec:"板",price:24880,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·重庆 12/17"},
+        {id:38,grade_id:35,region:"长江",mill:"",spec:"板",price:24950,quote_date:"2026-12-15",kind:"实价",src:"长江有色·5083板 12/15"},
+        {id:39,grade_id:36,region:"长江",mill:"",spec:"H112板",price:23150,quote_date:"2026-12-15",kind:"实价",src:"长江有色·6061-H112 12/15"},
+        {id:40,grade_id:36,region:"长江",mill:"",spec:"T6板",price:25750,quote_date:"2026-12-15",kind:"实价",src:"长江有色·6061-T6 12/15"},
+        {id:41,grade_id:37,region:"长江",mill:"",spec:"型材",price:24000,quote_date:"2026-12-17",kind:"实价",src:"型材 23370-24260 + 加工费 790"},
+        {id:42,grade_id:38,region:"长江",mill:"",spec:"板",price:25150,quote_date:"2026-12-15",kind:"实价",src:"长江有色·6082板 12/15"},
+        {id:43,grade_id:39,region:"全国",mill:"",spec:"零售棒",price:24500,quote_date:"2026-12-17",kind:"参照",src:"零售棒 24000-25000 取中"},
+        {id:44,grade_id:41,region:"长江",mill:"",spec:"锭",price:21600,quote_date:"2026-12-17",kind:"实价",src:"长江有色·ADC12 12/17"},
+        {id:45,grade_id:41,region:"南海",mill:"",spec:"锭",price:20750,quote_date:"2026-12-17",kind:"实价",src:"南海有色·ADC12 12/17"},
+        {id:46,grade_id:42,region:"长江",mill:"",spec:"锭",price:20350,quote_date:"2026-12-15",kind:"实价",src:"长江有色·A356锭 12/15"},
+        // —— 铜材（基准 1#铜 95910，长江 12/17）——
+        {id:47,grade_id:43,region:"全国",mill:"",spec:"Φ20-80",price:99150,quote_date:"2026-12-17",kind:"参照",src:"按 T2 紫铜板折算，T1 无单独挂牌"},
+        {id:48,grade_id:44,region:"长江",mill:"",spec:"板",price:99150,quote_date:"2026-12-17",kind:"实价",src:"长江有色·T2紫铜板 12/17"},
+        {id:49,grade_id:44,region:"长江",mill:"",spec:"棒",price:98350,quote_date:"2026-12-17",kind:"实价",src:"长江有色·T2紫铜棒 12/17"},
+        {id:50,grade_id:45,region:"全国",mill:"",spec:"棒",price:72000,quote_date:"2026-12-17",kind:"参照",src:"无氧铜棒 68000-76000 取中"},
+        {id:51,grade_id:46,region:"山东",mill:"",spec:"棒",price:69700,quote_date:"2026-12-17",kind:"实价",src:"我的钢铁网·山东 H59棒 12/17"},
+        {id:52,grade_id:47,region:"长江",mill:"",spec:"棒",price:74550,quote_date:"2026-12-17",kind:"实价",src:"长江有色·H62黄铜棒 12/17"},
+        {id:53,grade_id:47,region:"长江",mill:"",spec:"板",price:70350,quote_date:"2026-12-17",kind:"实价",src:"长江有色·H62黄铜板 12/17"},
+        {id:54,grade_id:49,region:"全国",mill:"",spec:"Φ20-80",price:77000,quote_date:"2026-12-17",kind:"参照",src:"零售零切 56000-98000 离散大，取中"},
+        {id:55,grade_id:50,region:"全国",mill:"",spec:"锭",price:80000,quote_date:"2026-12-17",kind:"参照",src:"铸造件 70000-90000 取中"}
+      ],
+      quotes:[
+        {id:1,grade_id:1,quote_no:"XJ1326100201",region:"玉环",spec:"Φ41-60",price:3500,quote_date:"2026-12-10",note:"Lina 焊接防飞溅喷剂配件",status:"pending"},
+        {id:2,grade_id:7,quote_no:"XJ1326100188",region:"杭州",spec:"Φ20-90",price:3600,quote_date:"2026-12-05",note:"常规报价",status:"approved"}
+      ],
+      deals:[
+        {id:1,grade_id:1,region:"玉环",spec:"Φ41-60",price:3560,quote_date:"2026-12-15",note:"供应商A"}
+      ],
+      routes:[
+        {id:1,origin:"青岛",destination:"梁山",km:476,price:210},
+        {id:2,origin:"南昌",destination:"梁山",km:930,price:240},
+        {id:3,origin:"湘潭",destination:"梁山",km:1100,price:265},
+        {id:4,origin:"杭州",destination:"梁山",km:800,price:260}
+      ]
+    };
+  }
+
+  // ---------- 存储（兼容旧版数据自动迁移）----------
+  function migrate(d){
+    if(!d)return null;
+    var stdGrades=buildGrades();
+    var stdByName={};stdGrades.forEach(function(g){stdByName[g.name]=g;});
+    // 旧牌号 id -> 名称（用于把旧价格记录重新指向新字典 id）
+    var oldNameById={};(d.grades||[]).forEach(function(g){oldNameById[g.id]=g.name;});
+    function reId(list){
+      (list||[]).forEach(function(r){
+        var nm=oldNameById[r.grade_id];
+        if(nm&&stdByName[nm])r.grade_id=stdByName[nm].id;
+      });
+    }
+    reId(d.prices);reId(d.quotes);reId(d.deals);reId(d.records);
+    // 牌号字典以内置全量表为准；保留用户自建但不在标准字典里的牌号
+    var custom=(d.grades||[]).filter(function(g){return !stdByName[g.name];});
+    custom.forEach(function(g,i){g.id=stdGrades.length+i+1;});
+    d.grades=stdGrades.concat(custom);
+    d.prices=(d.prices||[]).map(function(p){p.kind=p.kind||p.data_kind||"实价";p.src=p.src||p.source_note||"";return p;});
+    d.routes=d.routes||[];
+    d.quotes=d.quotes||[];
+    d.deals=d.deals||[];
+    if(d.records&&!d.deals.length){
+      d.deals=d.records.map(function(r){return{id:r.id,grade_id:r.grade_id,region:r.region||"",spec:r.spec||"",price:r.deal_price,quote_date:r.date,note:r.note||""};});
+    }
+    delete d.records;
+    return d;
+  }
+  var SEED_VER=4; // 内置行情价种子版本；升级后自动补齐缺失的内置价格
+  function priceKey(p){return p.grade_id+"|"+p.region+"|"+p.spec+"|"+p.price+"|"+p.quote_date;}
+  function ensureSeed(d){
+    if(!d||d._seedVer>=SEED_VER)return d;
+    var seed=sampleData().prices,exist={};
+    (d.prices||[]).forEach(function(p){exist[priceKey(p)]=1;});
+    var added=0;
+    seed.forEach(function(s){
+      var k=priceKey(s);
+      if(!exist[k]){var np={};for(var key in s)np[key]=s[key];np.id=uid(d.prices);d.prices.push(np);exist[k]=1;added++;}
+    });
+    d._seedVer=SEED_VER;
+    save(d);
+    return d;
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(raw)return ensureSeed(migrate(JSON.parse(raw)));
+    }catch(e){}
+    var s=sampleData();s._seedVer=SEED_VER;save(s);return s;
+  }
+  function save(d){try{localStorage.setItem(KEY,JSON.stringify(d||DB));}catch(e){}}
+  var DB=load();
+
+  // ---------- 工具 ----------
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function num(v){if(v===""||v==null)return null;var n=Number(v);return isNaN(n)?null:n;}
+  function fmt(v){return (v==null||isNaN(v))?"—":Number(v).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function uid(arr){return arr.length?Math.max.apply(null,arr.map(function(x){return Number(x.id)||0;}))+1:1;}
+  function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  function gradeName(id){var g=DB.grades.filter(function(x){return x.id==id;})[0];return g?g.name:"—";}
+  function gradeById(id){return DB.grades.filter(function(x){return x.id==id;})[0]||null;}
+  function uniq(a){var s={},o=[];a.forEach(function(v){if(v!=null&&v!==""&&!s[v]){s[v]=1;o.push(v);}});return o;}
+  function fill(el,items,vkey,tfn,blank,blankText){
+    el.innerHTML="";
+    if(blank){var o=document.createElement("option");o.value="";o.textContent=blankText||"全部";el.appendChild(o);}
+    items.forEach(function(it){var o=document.createElement("option");o.value=it[vkey];o.textContent=typeof tfn==="function"?tfn(it):it[tfn];el.appendChild(o);});
+  }
+  function hasPrice(gid){return DB.prices.some(function(p){return String(p.grade_id)===String(gid);});}
+  function nameWithCat(g){
+    var tail=g.is_common?" ★":"";
+    if(!hasPrice(g.id))tail+=" · 未查到公开价";
+    return "["+g.category+"] "+g.name+tail;
+  }
+  function kindBadge(k){
+    if(k==="实价")return '<span class="badge badge-real">实价</span>';
+    if(k==="参照")return '<span class="badge badge-ref">参照</span>';
+    if(k==="基准")return '<span class="badge badge-base">基准</span>';
+    return "";
+  }
+
+  // ---------- 导航 ----------
+  document.getElementById("nav").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-page]");if(!b)return;
+    var p=b.getAttribute("data-page");
+    document.querySelectorAll("#nav button").forEach(function(x){x.classList.toggle("active",x===b);});
+    document.querySelectorAll(".page").forEach(function(x){x.classList.toggle("active",x.id==="page-"+p);});
+    if(p==="trend")drawTrend();
+  });
+
+  // ---------- 下拉初始化 ----------
+  function gradeOptions(el,withBlank,category){
+    var list=DB.grades.slice();
+    if(category)list=list.filter(function(g){return g.category===category;});
+    list.sort(function(a,b){return (b.is_common-a.is_common);});
+    fill(el,list,"id",nameWithCat,withBlank,"全部牌号");
+  }
+  function keepSelection(el,prev){
+    if(!prev)return;
+    for(var i=0;i<el.options.length;i++){if(el.options[i].value===prev){el.value=prev;return;}}
+  }
+  function refreshCalcFilters(){
+    var gid=document.getElementById("c-grade").value;
+    var rows=DB.prices.filter(function(p){return String(p.grade_id)===String(gid);});
+    fill(document.getElementById("c-region"),uniq(rows.map(function(p){return p.region;})).map(function(v){return{v:v};}),"v","v",true,"全部地区");
+    fill(document.getElementById("c-spec"),uniq(rows.map(function(p){return p.spec;})).map(function(v){return{v:v};}),"v","v",true,"全部规格");
+    var qs=DB.quotes.filter(function(q){return q.status==="approved"&&(!gid||String(q.grade_id)===String(gid));});
+    fill(document.getElementById("c-quote"),qs,"id",function(q){return q.quote_no+" · "+fmt(q.price)+" 元/吨 ("+(q.quote_date||"")+")";},true,"不填");
+    calc();
+  }
+  function fillAllSelects(){
+    rememberSelects();
+    var cats=uniq(DB.grades.map(function(g){return g.category;}));
+    var cCat=document.getElementById("c-cat"),tCat=document.getElementById("t-cat");
+    var catItems=cats.map(function(v){return{v:v};});
+    fill(cCat,catItems,"v","v",true,"全部大类");
+    fill(tCat,catItems,"v","v",true,"全部大类");
+    // 恢复之前选中的大类（若仍存在）
+    keepSelection(cCat,fillAllSelects._cCat||"");
+    keepSelection(tCat,fillAllSelects._tCat||"");
+    // 核算页：大类 → 牌号联动
+    var cGrade=document.getElementById("c-grade");
+    gradeOptions(cGrade,false,cCat.value);
+    keepSelection(cGrade,fillAllSelects._cGrade||"");
+    // 走势页：大类 → 牌号联动
+    var tGrade=document.getElementById("t-grade");
+    keepSelection(tGrade,fillAllSelects._tGrade||"");
+    gradeOptions(tGrade,true,tCat.value);
+    keepSelection(tGrade,fillAllSelects._tGrade||"");
+    // 核准页各牌号下拉（不联动，保持全量）
+    ["q-grade","p-grade","d-grade"].forEach(function(id){gradeOptions(document.getElementById(id),false,"");});
+    fill(document.getElementById("c-route"),DB.routes,"id",function(r){return r.origin+" → "+r.destination+"（"+fmt(r.price)+"/吨）";},true,"不选线路");
+    document.getElementById("q-date").value=today();
+    document.getElementById("p-date").value=today();
+    document.getElementById("d-date").value=today();
+    refreshCalcFilters();
+  }
+  // 记住当前选择，重渲染时不丢失
+  function rememberSelects(){
+    fillAllSelects._cCat=document.getElementById("c-cat").value;
+    fillAllSelects._tCat=document.getElementById("t-cat").value;
+    fillAllSelects._cGrade=document.getElementById("c-grade").value;
+    fillAllSelects._tGrade=document.getElementById("t-grade").value;
+  }
+  // 大类 change → 联动牌号
+  document.getElementById("c-cat").addEventListener("change",function(){
+    fillAllSelects._cCat=this.value;
+    fillAllSelects._cGrade=""; // 切大类后重置牌号，避免选到别类的牌号
+    var g=document.getElementById("c-grade");
+    gradeOptions(g,false,this.value);
+    refreshCalcFilters();
+  });
+  document.getElementById("t-cat").addEventListener("change",function(){
+    fillAllSelects._tCat=this.value;
+    fillAllSelects._tGrade="";
+    gradeOptions(document.getElementById("t-grade"),true,this.value);
+    drawTrend();
+  });
+
+  // ---------- 核算 ----------
+  function latestPrice(gid,region,spec){
+    var rows=DB.prices.filter(function(p){return String(p.grade_id)===String(gid)&&(!region||p.region===region)&&(!spec||p.spec===spec);});
+    rows.sort(function(a,b){return (b.quote_date||"").localeCompare(a.quote_date||"");});
+    return rows[0]||null;
+  }
+  function calc(){
+    var gid=document.getElementById("c-grade").value;
+    var region=document.getElementById("c-region").value;
+    var spec=document.getElementById("c-spec").value;
+    var p=latestPrice(gid,region,spec);
+    var res=document.getElementById("calcResult");
+    if(!gid){res.style.display="none";document.getElementById("calcHint").innerHTML="请先在上方选择一个材料牌号。";return;}
+    if(!p){
+      res.style.display="none";
+      var isNoPublic=!DB.prices.some(function(x){return String(x.grade_id)===String(gid);});
+      document.getElementById("calcHint").innerHTML=isNoPublic
+        ? '<b style="color:var(--red)">未查询到公开行情价</b> · '+esc(gradeName(gid))+' 暂无公开渠道报价，请到「手动核准」登记行情价或成交价后核价。'
+        : '该牌号有 '+DB.prices.filter(function(x){return String(x.grade_id)===String(gid);}).length+' 条行情价，但当前地区/规格下没有匹配，试试放宽地区或规格筛选。';
+      return;
+    }
+    res.style.display="block";
+    document.getElementById("r-market").innerHTML=fmt(p.price)+" "+(kindBadge(p.kind)||"");
+    var rid=document.getElementById("c-route").value;
+    var route=DB.routes.filter(function(r){return String(r.id)===String(rid);})[0];
+    var estFreight=route?num(route.price):0;
+    var actualFreight=num(document.getElementById("c-freight").value);
+    var useFreight=actualFreight!=null?actualFreight:estFreight;
+    document.getElementById("r-ftype").textContent=actualFreight!=null?"实际":"预估";
+    document.getElementById("r-freight").textContent=fmt(useFreight);
+    var est=p.price+useFreight;
+    document.getElementById("r-est").textContent=fmt(est);
+    var deal=num(document.getElementById("c-deal").value);
+    var qty=num(document.getElementById("c-qty").value);
+    document.getElementById("r-deal").textContent=deal!=null?fmt(deal):"—";
+
+    var c1=document.getElementById("r-cmp1"),c2=document.getElementById("r-cmp2");
+    if(deal!=null){
+      var d1=deal-p.price,r1=p.price?d1/p.price*100:0;
+      c1.className="cmp-item "+(d1>0.01?"bad":(d1<-0.01?"good":"neutral"));
+      var t1=d1>0?"买贵了 +":(d1<0?"买便宜了 ":"持平 ");
+      var x1=t1+fmt(Math.abs(d1))+" 元/吨（"+Math.abs(r1).toFixed(2)+"%）";
+      if(qty&&qty>0)x1+=" · 按"+qty+"吨合计"+(d1>0?"多花 ":"节省 ")+fmt(Math.abs(d1)*qty)+" 元";
+      c1.innerHTML='<div class="t">行情价 vs 实际成交价</div><div class="d">'+x1+"（行情 "+fmt(p.price)+" / 成交 "+fmt(deal)+"）</div>";
+    }else{
+      c1.className="cmp-item neutral";c1.innerHTML='<div class="t">行情价 vs 实际成交价</div><div class="d">填成交价后显示</div>';
+    }
+    var qid=document.getElementById("c-quote").value;
+    var q=DB.quotes.filter(function(x){return String(x.id)===String(qid)&&x.status==="approved";})[0];
+    if(deal!=null&&q){
+      var d2=deal-q.price,r2=q.price?d2/q.price*100:0;
+      c2.className="cmp-item "+(d2>0.01?"bad":(d2<-0.01?"good":"neutral"));
+      var t2=d2>0?"超报价 +":(d2<0?"低于报价 ":"持平 ");
+      var x2=t2+fmt(Math.abs(d2))+" 元/吨（"+Math.abs(r2).toFixed(2)+"%）";
+      if(qty&&qty>0)x2+=" · 按"+qty+"吨合计"+(d2>0?"多花 ":"节省 ")+fmt(Math.abs(d2)*qty)+" 元";
+      c2.innerHTML='<div class="t">报价单材料价 vs 实际成交价</div><div class="d">'+x2+"（报价单 "+esc(q.quote_no)+" "+fmt(q.price)+" / 成交 "+fmt(deal)+"）</div>";
+    }else{
+      c2.className="cmp-item neutral";
+      c2.innerHTML='<div class="t">报价单材料价 vs 实际成交价</div><div class="d">'+(deal==null?"填成交价后显示":"选一条已核准报价单材料价后显示")+"</div>";
+    }
+    document.getElementById("r-source").innerHTML="行情来源："+p.region+(p.mill?" / "+p.mill:"")+" / "+p.spec+"，报价日期 "+p.quote_date+"　"+(kindBadge(p.kind)||"")+(p.src?"　<span style='color:var(--muted)'>"+esc(p.src)+"</span>":"")+(route?"；运费 "+route.origin+"→"+route.destination+" "+(actualFreight!=null?"实际":"预估")+" "+fmt(useFreight):"；未选线路");
+    document.getElementById("calcHint").innerHTML="<b>数据性质</b>：<span class='badge badge-real'>实价</span> 公开挂牌/现货成交 · <span class='badge badge-ref'>参照</span> 无单独挂牌，按同类折算 · <span class='badge badge-base'>基准</span> 原料基准价，非成品价。价格随行就市，下单前请以供应商实际报价核准。";
+  }
+  ["c-grade","c-region","c-spec","c-route","c-quote"].forEach(function(id){document.getElementById(id).addEventListener("change",function(){if(id==="c-grade")refreshCalcFilters();else calc();});});
+  ["c-deal","c-freight","c-qty"].forEach(function(id){document.getElementById(id).addEventListener("input",calc);});
+
+  // ---------- 报价单材料价 ----------
+  document.getElementById("btnAddQuote").addEventListener("click",function(){
+    var price=num(document.getElementById("q-price").value),no=document.getElementById("q-no").value.trim(),date=document.getElementById("q-date").value;
+    if(price==null||!no||!date){alert("请填牌号、报价单号、材料价和报价日期");return;}
+    DB.quotes.push({id:uid(DB.quotes),grade_id:parseInt(document.getElementById("q-grade").value,10),quote_no:no,region:document.getElementById("q-region").value.trim(),spec:document.getElementById("q-spec").value.trim(),price:price,quote_date:date,note:document.getElementById("q-note").value.trim(),status:"pending"});
+    save();["q-no","q-price","q-region","q-spec","q-note"].forEach(function(id){document.getElementById(id).value="";});
+    renderQuotes();fillAllSelects();alert("已登记，状态为待核准，请核准后生效");
+  });
+  function renderQuotes(){
+    var body=document.getElementById("quoteBody");
+    var rows=DB.quotes.slice().sort(function(a,b){return (b.quote_date||"").localeCompare(a.quote_date||"");});
+    var pending=rows.filter(function(q){return q.status==="pending";}).length;
+    document.getElementById("quotaStat").textContent="待核准 "+pending+" 条 / 共 "+rows.length+" 条";
+    if(!rows.length){body.innerHTML='<tr><td colspan="8" class="empty">没有报价单材料价记录</td></tr>';return;}
+    body.innerHTML=rows.map(function(q){
+      var st=q.status==="approved"?'<span class="tag tag-g">已核准</span>':(q.status==="rejected"?'<span class="tag tag-r">已驳回</span>':'<span class="tag tag-a">待核准</span>');
+      var ops=q.status==="approved"?'<button class="btn btn-g btn-sm" data-act="unapprove" data-id="'+q.id+'">撤销</button>':'<button class="btn btn-ok btn-sm" data-act="approve" data-id="'+q.id+'">核准</button>';
+      if(q.status!=="rejected")ops+=' <button class="btn btn-g btn-sm" data-act="reject" data-id="'+q.id+'">驳回</button>';
+      return "<tr><td>"+st+"</td><td><b>"+esc(q.quote_no)+"</b></td><td>"+esc(gradeName(q.grade_id))+" "+esc(q.spec)+"</td><td>"+esc(q.region)+"</td><td><b>"+fmt(q.price)+"</b></td><td>"+esc(q.quote_date)+"</td><td>"+esc(q.note)+"</td><td>"+ops+" <button class='btn btn-d btn-sm' data-del='quote' data-id='"+q.id+"'>删</button></td></tr>";
+    }).join("");
+  }
+
+  // ---------- 行情价 ----------
+  document.getElementById("btnAddPrice").addEventListener("click",function(){
+    var p=num(document.getElementById("p-price").value),date=document.getElementById("p-date").value,region=document.getElementById("p-region").value.trim();
+    if(p==null||!date||!region){alert("请填牌号、地区、含税价和报价日期");return;}
+    DB.prices.push({id:uid(DB.prices),grade_id:parseInt(document.getElementById("p-grade").value,10),region:region,mill:document.getElementById("p-mill").value.trim(),spec:document.getElementById("p-spec").value.trim(),price:p,quote_date:date,kind:document.getElementById("p-kind").value,src:document.getElementById("p-src").value.trim()});
+    save();["p-region","p-mill","p-spec","p-price","p-src"].forEach(function(id){document.getElementById(id).value="";});
+    renderPrices();fillAllSelects();alert("已保存行情价");
+  });
+  function renderPrices(){
+    var body=document.getElementById("priceBody");
+    var rows=DB.prices.slice().sort(function(a,b){return (b.quote_date||"").localeCompare(a.quote_date||"");});
+    if(!rows.length){body.innerHTML='<tr><td colspan="7" class="empty">没有行情价</td></tr>';return;}
+    body.innerHTML=rows.map(function(p){return "<tr><td>"+esc(p.quote_date)+"</td><td><b>"+esc(gradeName(p.grade_id))+"</b></td><td>"+esc(p.region)+(p.mill?"/"+esc(p.mill):"")+"</td><td>"+esc(p.spec)+"</td><td><b>"+fmt(p.price)+"</b>"+(p.src?"<div style='font-size:11px;color:var(--muted)'>"+esc(p.src)+"</div>":"")+"</td><td>"+(kindBadge(p.kind)||"—")+"</td><td><button class='btn btn-d btn-sm' data-del='price' data-id='"+p.id+"'>删</button></td></tr>";}).join("");
+  }
+
+  // ---------- 成交价 ----------
+  document.getElementById("btnAddDeal").addEventListener("click",function(){
+    var p=num(document.getElementById("d-price").value),date=document.getElementById("d-date").value;
+    if(p==null||!date){alert("请填牌号、成交价和采购日期");return;}
+    DB.deals.push({id:uid(DB.deals),grade_id:parseInt(document.getElementById("d-grade").value,10),region:document.getElementById("d-region").value.trim(),spec:document.getElementById("d-spec").value.trim(),price:p,quote_date:date,note:document.getElementById("d-note").value.trim()});
+    save();["d-region","d-spec","d-price","d-note"].forEach(function(id){document.getElementById(id).value="";});
+    renderDeals();alert("已保存成交价");
+  });
+  function renderDeals(){
+    var body=document.getElementById("dealBody");
+    var rows=DB.deals.slice().sort(function(a,b){return (b.quote_date||"").localeCompare(a.quote_date||"");});
+    if(!rows.length){body.innerHTML='<tr><td colspan="6" class="empty">没有成交价</td></tr>';return;}
+    body.innerHTML=rows.map(function(d){return "<tr><td>"+esc(d.quote_date)+"</td><td><b>"+esc(gradeName(d.grade_id))+"</b></td><td>"+esc(d.region)+"</td><td><b>"+fmt(d.price)+"</b></td><td>"+esc(d.note)+"</td><td><button class='btn btn-d btn-sm' data-del='deal' data-id='"+d.id+"'>删</button></td></tr>";}).join("");
+  }
+
+  // ---------- 运费 ----------
+  document.getElementById("btnAddRoute").addEventListener("click",function(){
+    var o=document.getElementById("r-origin").value.trim(),d=document.getElementById("r-dest").value.trim(),p=num(document.getElementById("r-price").value);
+    if(!o||!d||p==null){alert("请填出发地、目的地和预估运费");return;}
+    DB.routes.push({id:uid(DB.routes),origin:o,destination:d,km:num(document.getElementById("r-km").value),price:p});
+    save();["r-origin","r-dest","r-km","r-price"].forEach(function(id){document.getElementById(id).value="";});
+    renderRoutes();fillAllSelects();alert("已保存线路");
+  });
+  function renderRoutes(){
+    var body=document.getElementById("routeBody");
+    if(!DB.routes.length){body.innerHTML='<tr><td colspan="5" class="empty">没有运费线路</td></tr>';return;}
+    body.innerHTML=DB.routes.map(function(r){return "<tr><td>"+esc(r.origin)+"</td><td>"+esc(r.destination)+"</td><td>"+esc(r.km||"—")+"</td><td><b>"+fmt(r.price)+"</b></td><td><button class='btn btn-d btn-sm' data-del='route' data-id='"+r.id+"'>删</button></td></tr>";}).join("");
+  }
+
+  // ---------- 走势图 ----------
+  function drawTrend(){
+    var cat=document.getElementById("t-cat").value,gid=document.getElementById("t-grade").value,rg=document.getElementById("t-region").value.trim().toLowerCase();
+    var series=[
+      {name:"行情价",color:"#2563eb",rows:DB.prices},
+      {name:"实际成交价",color:"#16a34a",rows:DB.deals},
+      {name:"报价单材料价（已核准）",color:"#d97706",rows:DB.quotes.filter(function(q){return q.status==="approved";})}
+    ];
+    var points=[];
+    series.forEach(function(s){
+      s.rows.forEach(function(r){
+        var g=gradeById(r.grade_id);if(!g)return;
+        if(cat&&g.category!==cat)return;
+        if(gid&&String(r.grade_id)!==String(gid))return;
+        if(rg&&(r.region||"").toLowerCase().indexOf(rg)<0)return;
+        points.push({d:r.quote_date,v:r.price,color:s.color,series:s.name,g:g.name});
+      });
+    });
+    var canvas=document.getElementById("trendCanvas"),legend=document.getElementById("trendLegend"),empty=document.getElementById("trendEmpty");
+    if(!points.length){
+      canvas.style.display="none";legend.innerHTML="";empty.style.display="block";
+      var noPublic=gid&&!hasPrice(gid);
+      empty.innerHTML=noPublic
+        ? '<b style="color:var(--red)">未查询到公开行情价</b> · '+esc(gradeName(parseInt(gid,10)))+' 暂无公开渠道报价，可到「手动核准」登记后查看走势。'
+        : (gid?"该牌号暂无价格记录，先去「手动核准」登记几条。":"没有匹配的价格记录，先去「手动核准」登记几条，或调整筛选条件。");
+      return;
+    }
+    canvas.style.display="block";empty.style.display="none";
+    var dates=uniq(points.map(function(p){return p.d;})).sort();
+    var vals=points.map(function(p){return p.v;});
+    var vmin=Math.min.apply(null,vals),vmax=Math.max.apply(null,vals),pad=(vmax-vmin)||vmax*0.1||100;
+    vmin=Math.max(0,vmin-pad*0.2);vmax=vmax+pad*0.2;
+    var rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+    var ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+    var W=rect.width,H=rect.height,L=64,R=16,T=18,B=46,pw=W-L-R,ph=H-T-B;
+    ctx.clearRect(0,0,W,H);ctx.strokeStyle="#eef1f5";ctx.lineWidth=1;ctx.fillStyle="#8a94a3";ctx.font="11px system-ui";
+    for(var i=0;i<=4;i++){var y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();ctx.fillText(Math.round(vmax-(vmax-vmin)*i/4).toLocaleString(),6,y+4);}
+    var n=dates.length,xAt=function(idx){return n<=1?L+pw/2:L+pw*idx/(n-1);},yAt=function(v){return T+ph*(vmax-v)/(vmax-vmin);};
+    dates.forEach(function(d,idx){if(n>8&&idx%Math.ceil(n/8)!==0&&idx!==n-1)return;ctx.fillText(d.slice(5),xAt(idx)-16,H-22);});
+    series.forEach(function(s){
+      var pts=points.filter(function(p){return p.series===s.name;}).sort(function(a,b){return a.d.localeCompare(b.d);});
+      if(!pts.length)return;
+      ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2;ctx.beginPath();
+      pts.forEach(function(p,idx){var x=xAt(dates.indexOf(p.d)),y=yAt(p.v);if(idx===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+      ctx.stroke();
+      pts.forEach(function(p){var x=xAt(dates.indexOf(p.d)),y=yAt(p.v);ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fill();});
+    });
+    legend.innerHTML=series.map(function(s){return '<span><i style="background:'+s.color+'"></i>'+esc(s.name)+"</span>";}).join("")+'<span style="margin-left:auto">共 '+points.length+' 个点 · '+dates.length+' 个日期</span>';
+  }
+  document.getElementById("btnDraw").addEventListener("click",drawTrend);
+  window.addEventListener("resize",function(){if(document.getElementById("page-trend").classList.contains("active"))drawTrend();});
+
+  // ---------- 事件委托：核准 / 删除 ----------
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("button[data-act]");
+    if(a){
+      var id=parseInt(a.getAttribute("data-id"),10),act=a.getAttribute("data-act");
+      DB.quotes.forEach(function(q){if(String(q.id)===String(id))q.status=act==="approve"?"approved":(act==="reject"?"rejected":"pending");});
+      save();renderQuotes();fillAllSelects();return;
+    }
+    var b=e.target.closest("button[data-del]");
+    if(b){
+      var type=b.getAttribute("data-del"),id2=parseInt(b.getAttribute("data-id"),10);
+      if(!confirm("确认删除这条记录？"))return;
+      var key={quote:"quotes",price:"prices",deal:"deals",route:"routes"}[type];
+      DB[key]=DB[key].filter(function(x){return String(x.id)!==String(id2);});
+      save();renderAll();alert("已删除");
+    }
+  });
+
+  // ---------- 数据管理 ----------
+  function exportData(){
+    var out={
+      material_grade:DB.grades.map(function(g){return{grade_id:g.id,grade_name:g.name,category:g.category,standard:g.standard,common_spec:g.common_spec,is_common:g.is_common,status:1};}),
+      market_price:DB.prices.map(function(p){return{price_id:p.id,grade_id:p.grade_id,region:p.region,mill:p.mill,spec:p.spec,price:p.price,quote_date:p.quote_date,data_kind:p.kind||"实价",source_note:p.src||""};}),
+      quote_material_price:DB.quotes.map(function(q){return{quote_price_id:q.id,grade_id:q.grade_id,quote_no:q.quote_no,region:q.region,spec:q.spec,price:q.price,quote_date:q.quote_date,note:q.note,status:q.status};}),
+      actual_deal:DB.deals.map(function(d){return{deal_id:d.id,grade_id:d.grade_id,region:d.region,spec:d.spec,deal_price:d.price,deal_date:d.quote_date,note:d.note};}),
+      freight_route:DB.routes.map(function(r){return{route_id:r.id,origin:r.origin,destination:r.destination,distance_km:r.km,estimated_price:r.price};})
+    };
+    var blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="material_price_"+today()+".json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  }
+  document.getElementById("btnExport").addEventListener("click",exportData);
+  document.getElementById("fileImport").addEventListener("change",function(e){
+    var f=e.target.files[0];if(!f)return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var o=JSON.parse(reader.result);
+        if(!o.material_grade)throw new Error("格式不对，缺少 material_grade");
+        if(!confirm("导入将覆盖当前全部数据，确认继续？"))return;
+        DB={
+          grades:(o.material_grade||[]).map(function(g){return{id:g.grade_id,name:g.grade_name,category:g.category,standard:g.standard,common_spec:g.common_spec,is_common:g.is_common};}),
+          prices:(o.market_price||[]).map(function(p){return{id:p.price_id,grade_id:p.grade_id,region:p.region,mill:p.mill,spec:p.spec,price:p.price,quote_date:p.quote_date};}),
+          quotes:(o.quote_material_price||[]).map(function(q){return{id:q.quote_price_id,grade_id:q.grade_id,quote_no:q.quote_no,region:q.region,spec:q.spec,price:q.price,quote_date:q.quote_date,note:q.note,status:q.status||"pending"};}),
+          deals:(o.actual_deal||[]).map(function(d){return{id:d.deal_id,grade_id:d.grade_id,region:d.region,spec:d.spec,price:d.deal_price,quote_date:d.deal_date,note:d.note};}),
+          routes:(o.freight_route||[]).map(function(r){return{id:r.route_id,origin:r.origin,destination:r.destination,km:r.distance_km,price:r.estimated_price};})
+        };
+        save();renderAll();alert("导入成功");
+      }catch(err){alert("导入失败："+err.message);}
+      e.target.value="";
+    };
+    reader.readAsText(f);
+  });
+  document.getElementById("btnSample").addEventListener("click",function(){if(!confirm("恢复示例数据会覆盖当前全部数据，确认继续？"))return;DB=sampleData();DB._seedVer=SEED_VER;save();renderAll();alert("已恢复示例数据");});
+  document.getElementById("btnClear").addEventListener("click",function(){if(!confirm("清空全部数据？此操作不可撤销（建议先导出备份）。"))return;DB={grades:buildGrades(),prices:[],quotes:[],deals:[],routes:[]};save();renderAll();alert("已清空");});
+  function renderStats(){
+    document.getElementById("s-grade").textContent=DB.grades.length;
+    document.getElementById("s-price").textContent=DB.prices.length+" / "+DB.quotes.length+" / "+DB.deals.length;
+    document.getElementById("s-route").textContent=DB.routes.length;
+  }
+
+  // ---------- 总渲染 ----------
+  function renderAll(){
+    fillAllSelects();renderQuotes();renderPrices();renderDeals();renderRoutes();renderStats();
+    if(document.getElementById("page-trend").classList.contains("active"))drawTrend();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>

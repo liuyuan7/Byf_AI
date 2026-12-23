@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信记录整理效果 — 聚途 BYF 跟进看板</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1a2332; --sub:#64748b; --line:#e5e9f0;
+    --brand:#1d4ed8; --brand-soft:#eef3ff;
+    --amber:#b45309; --amber-bg:#fffbeb; --blue:#2563eb; --blue-bg:#eff6ff;
+    --green:#047857; --green-bg:#ecfdf5; --red:#dc2626; --red-bg:#fef2f2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+  header.top{background:#111c33;color:#fff;border-radius:14px;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  header.top .kicker{font-size:12px;letter-spacing:2px;color:#93a5c4}
+  header.top h1{font-size:20px;margin:6px 0 0;font-weight:500}
+  header.top .note{text-align:right;color:#93a5c4;font-size:12.5px;line-height:1.7}
+  .asof{color:var(--sub);font-size:12.5px;margin:16px 0 18px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid #e6e9f0;border-radius:12px;padding:18px 20px;border-top:3px solid #cbd5e1}
+  .stat.danger{border-top-color:#dc2626}.stat.warn{border-top-color:#d97706}.stat.ok{border-top-color:#059669}.stat.info{border-top-color:#2563eb}
+  .stat .n{font-size:28px;font-weight:500;line-height:1}
+  .stat .l{color:#64748b;font-size:12.5px;margin-top:8px}
+  .stat.danger .n{color:#dc2626}.stat.warn .n{color:#d97706}.stat.ok .n{color:#059669}.stat.info .n{color:#2563eb}
+
+  .tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+  .tab{padding:9px 18px;border-radius:9px;border:1px solid #e6e9f0;background:#fff;color:#475569;font-size:13.5px;cursor:pointer;transition:.15s}
+  .tab:hover{border-color:#c7d2fe}.tab.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+  .panel{display:none}.panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .group{border:1px solid #e6e9f0;border-radius:12px;overflow:hidden;margin-bottom:14px;background:#fff}
+  .g-head{display:flex;align-items:center;gap:9px;padding:11px 16px;font-size:13.5px;font-weight:500;border-bottom:1px solid #eef0f4}
+  .g-head .dot{width:9px;height:9px;border-radius:50%}
+  .g-red{background:#fef2f2;color:#b91c1c}.g-red .dot{background:#dc2626}
+  .g-amber{background:#fffbeb;color:#b45309}.g-amber .dot{background:#d97706}
+  .g-green{background:#ecfdf5;color:#047857}.g-green .dot{background:#059669}
+  .g-head .cnt{margin-left:auto;font-weight:400;font-size:12px;opacity:.75}
+
+  .item{padding:14px 16px;border-bottom:1px solid #f1f3f7}
+  .item:last-child{border-bottom:none}
+  .item-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px}
+  .item-top .name{font-size:14px;font-weight:500}
+  .item-top .code{font-size:11.5px;color:#94a3b8;font-weight:400}
+  .pill{font-size:11px;padding:2px 9px;border-radius:6px;font-weight:400}
+  .pill.big{background:#fef2f2;color:#b91c1c}
+  .pill.urgent{background:#fff7ed;color:#c2410c}
+  .item-meta{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:#475569;margin-bottom:8px}
+  .item-meta b{color:#1a2332;font-weight:500}
+  .stall{display:inline-flex;align-items:center;gap:6px}
+  .stall .num{font-weight:500;color:#b91c1c}
+  .stall .num.amber{color:#b45309}
+  .stall .sep{color:#cbd5e1}
+  .item-line{font-size:12.5px;color:#475569;line-height:1.7}
+  .item-line .lab{color:#94a3b8;margin-right:4px}
+  .item-line .act{color:#1d4ed8}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .tg{font-size:11px;padding:2px 8px;border-radius:5px;background:#f1f5f9;color:#475569}
+  .tg.dead{background:#fef2f2;color:#b91c1c}
+  .tg.val{background:#eff6ff;color:#1d4ed8}
+
+  .note-bar{background:#eff6ff;border:1px solid #dbeafe;color:#1e40af;font-size:12.5px;padding:11px 15px;border-radius:10px;margin-bottom:18px;line-height:1.7}
+
+  .table-wrap{background:#fff;border:1px solid #e6e9f0;border-radius:12px;padding:8px 16px;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:960px;font-size:13px}
+  th,td{padding:12px 12px;text-align:left;border-bottom:1px solid #eef1f5;vertical-align:top}
+  th{background:#fafbfd;color:#64748b;font-weight:500;font-size:12px;white-space:nowrap;position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:none}
+  .cat{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;white-space:nowrap}
+  .cat.s{background:#eef2ff;color:#4f46e5}.cat.i{background:#f0fdfa;color:#0f766e}.cat.c{background:#fff7ed;color:#c2410c}
+  .tm{color:#b91c1c;background:#fef2f2;padding:2px 7px;border-radius:6px;font-size:12px;display:inline-block;margin-top:3px;white-space:nowrap}
+  .tag{padding:3px 10px;border-radius:999px;font-size:12px;white-space:nowrap;display:inline-block}
+  .tag.wait{background:#fffbeb;color:#b45309}.tag.quote{background:#fef2f2;color:#b91c1c}.tag.done{background:#ecfdf5;color:#047857}
+  .hint{color:#94a3b8;font-size:12.5px;margin:14px 0 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="kicker">聚途 · BYF OPERATION</div><h1>微信记录整理效果 — 跟进看板</h1></div>
+    <div class="note">真实数据 · 深圳市比亚夫技术有限公司<br>采购协作群 · 2026-10-24 至 12-09</div>
+  </header>
+  <div class="asof">数据截至 12-18 · 共 7 个事项 · 停滞天数每天自动更新</div>
+
+  <div class="stats">
+    <div class="stat info"><div class="n">7</div><div class="l">全部事项</div></div>
+    <div class="stat danger"><div class="n">3</div><div class="l">停滞超 30 天</div></div>
+    <div class="stat warn"><div class="n">2</div><div class="l">待报价</div></div>
+    <div class="stat ok"><div class="n">2</div><div class="l">已闭环</div></div>
+  </div>
+
+  <div class="note-bar">
+    <b>两个停滞天数怎么看：</b>「最后消息」= 群里该事项最后一次有人说话距今；「实质进展」= 最后一次有业务动作（报价／客户回复／发货确认）距今，"收到／好的"不算。两者差得越大，说明群里热闹但没真进展。
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-t="board">跟进看板</div>
+    <div class="tab" data-t="ledger">事项台账</div>
+    <div class="tab" data-t="timeline">关键时间点</div>
+  </div>
+
+  <div id="board" class="panel active">
+    <div class="group">
+      <div class="g-head g-red"><span class="dot"></span>需要立刻处理 · 停滞超 30 天<span class="cnt">3 项</span></div>
+
+      <div class="item">
+        <div class="item-top">
+          <span class="name">钢圈</span><span class="code">XJ1326102401</span>
+          <span class="pill big">一年 15 万个</span><span class="pill urgent">重点紧急</span>
+        </div>
+        <div class="item-meta">
+          <span class="stall">最后消息 <span class="num">51 天</span><span class="sep">/</span> 实质进展 <span class="num">51 天</span></span>
+          <span><b>责任人</b> 刘塬(采购) · 魏锦星(质检)</span>
+        </div>
+        <div class="item-line"><span class="lab">下一步</span><span class="act">确认尺寸变动是否影响成本并补复客人；跟进模具调整评估</span></div>
+        <div class="tags"><span class="tg dead">承诺 10-28 前答复剩余 3 问题+成本 · 已逾期</span><span class="tg val">客户已回：开口上限 74mm</span></div>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <span class="name">6005-T5 双腔矩形铝型材</span><span class="code">XJ1326110401</span>
+        </div>
+        <div class="item-meta">
+          <span class="stall">最后消息 <span class="num">43 天</span><span class="sep">/</span> 实质进展 <span class="num">44 天</span></span>
+          <span><b>责任人</b> 李小莹(pur) · 刘塬(采购)</span>
+        </div>
+        <div class="item-line"><span class="lab">下一步</span><span class="act">安排报价并回复客人</span></div>
+        <div class="tags"><span class="tg">仅"收到／OK"，无报价回执</span></div>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <span class="name">恒温阀替换</span><span class="code">XJ1326110901</span>
+        </div>
+        <div class="item-meta">
+          <span class="stall">最后消息 <span class="num">32 天</span><span class="sep">/</span> 实质进展 <span class="num">32 天</span></span>
+          <span><b>责任人</b> 李小莹(pur) · 刘塬(采购)</span>
+        </div>
+        <div class="item-line"><span class="lab">下一步</span><span class="act">按既定口径出报价；客人给图纸则复核</span></div>
+        <div class="tags"><span class="tg">报价口径已定：注明尺寸/材质未明确</span></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="g-head g-amber"><span class="dot"></span>待办 · 需报价<span class="cnt">2 项</span></div>
+
+      <div class="item">
+        <div class="item-top">
+          <span class="name">板簧</span><span class="code">XJ1326120901</span>
+          <span class="pill urgent">重点</span>
+        </div>
+        <div class="item-meta">
+          <span class="stall">最后消息 <span class="num amber">9 天</span><span class="sep">/</span> 实质进展 <span class="num amber">9 天</span></span>
+          <span><b>责任人</b> 技术李工 · 李小莹 · 刘塬</span>
+        </div>
+        <div class="item-line"><span class="lab">下一步</span><span class="act">出具报价并回复客人</span></div>
+        <div class="tags"><span class="tg dead">要求 12-09 当天报价 · 仅回"好的"无回执</span><span class="tg val">大客户</span></div>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <span class="name">小拖车支腿（轻型）</span><span class="code">XJ1326120701</span>
+        </div>
+        <div class="item-meta">
+          <span class="stall">最后消息 <span class="num amber">11 天</span><span class="sep">/</span> 实质进展 <span class="num amber">11 天</span></span>
+          <span><b>责任人</b> 技术李工 · 李小莹 · 刘塬</span>
+        </div>
+        <div class="item-line"><span class="lab">下一步</span><span class="act">按新数量口径安排报价</span></div>
+        <div class="tags"><span class="tg val">8000 pcs+/年 · 大客户</span><span class="tg">数量当日由 4500 更正为 8000+</span></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="g-head g-green"><span class="dot"></span>已闭环 · 无需动作<span class="cnt">2 项</span></div>
+      <div class="item">
+        <div class="item-top"><span class="name">铝型材（重复询价）</span><span class="code">XJ1326113001</span></div>
+        <div class="item-line">11-30 刘塬确认已在之前 5 款铝型材中报过价，Lina 回复"好的"，事项关闭。</div>
+      </div>
+      <div class="item">
+        <div class="item-top"><span class="name">偏心组件（五款·大货核验）</span></div>
+        <div class="item-line">12-03 大货照片转发客人，客人无异常反馈，通知正常出货；仅剩包装打托后补照片。</div>
+      </div>
+    </div>
+    <p class="hint">看板按风险分级 · 停滞天数由公式自动计算 · 数据来自真实聊天记录</p>
+  </div>
+
+  <div id="ledger" class="panel">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>序号</th><th>发起日期</th><th>项目/部件</th><th>询价单号</th><th>类别</th>
+          <th>关键细节</th><th>关键时间点</th><th>责任人</th><th>状态</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>1</td><td>10-24</td><td>钢圈</td><td>XJ1326102401</td><td><span class="cat c">客户·重点</span></td>
+            <td>一年15万个；确认打样时间、INMETRO认证；样品约73mm，客人要求开口≤74mm</td>
+            <td><span class="tm">承诺10-28前答复3问题+成本</span></td><td>刘塬、魏锦星、技术李工</td><td><span class="tag wait">跟进中</span></td></tr>
+          <tr><td>2</td><td>11-04</td><td>6005-T5双腔铝型材</td><td>XJ1326110401</td><td><span class="cat c">客户</span></td>
+            <td>6005-T5 双腔矩形铝型材构件</td>
+            <td><span class="tm">11-05采购确认收到</span></td><td>李小莹、刘塬</td><td><span class="tag quote">待报价</span></td></tr>
+          <tr><td>3</td><td>11-09</td><td>恒温阀替换</td><td>XJ1326110901</td><td><span class="cat c">客户</span></td>
+            <td>下端塑料件缺图纸，材质尺寸未明确；报价注明口径</td>
+            <td><span class="tm">11-16确定报价口径</span></td><td>李小莹、刘塬</td><td><span class="tag wait">跟进中</span></td></tr>
+          <tr><td>4</td><td>11-30</td><td>铝型材（重复）</td><td>XJ1326113001</td><td><span class="cat c">客户</span></td>
+            <td>与前期5款铝型材中的一款重复，已报价</td>
+            <td>11-30 已告知报过价</td><td>刘塬、李小莹</td><td><span class="tag done">已闭环</span></td></tr>
+          <tr><td>5</td><td>12-02</td><td>偏心组件五款</td><td>—</td><td><span class="cat i">大货</span></td>
+            <td>工厂大货与样品照片比对；工厂生产中未包装打托</td>
+            <td><span class="tm">12-03客人确认正常出货</span></td><td>BYF质检、乔乔、Grace</td><td><span class="tag done">已闭环</span></td></tr>
+          <tr><td>6</td><td>12-07</td><td>小拖车支腿</td><td>XJ1326120701</td><td><span class="cat c">客户·大客户</span></td>
+            <td>轻型支腿；数量由4500更正为8000pcs+/年</td>
+            <td><span class="tm">12-07更正数量口径</span></td><td>技术李工、李小莹、刘塬</td><td><span class="tag quote">待报价</span></td></tr>
+          <tr><td>7</td><td>12-09</td><td>板簧</td><td>XJ1326120901</td><td><span class="cat c">客户·重点</span></td>
+            <td>大客户重点板簧项目</td>
+            <td><span class="tm">12-09要求当天报价</span></td><td>技术李工、李小莹、刘塬</td><td><span class="tag quote">待报价</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">事项台账作为底表 · 看板由它派生 · 状态可下拉修改</p>
+  </div>
+
+  <div id="timeline" class="panel">
+    <div class="table-wrap">
+      <table style="min-width:760px">
+        <thead><tr><th>日期时间</th><th>项目</th><th>节点/事项</th><th>责任人</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td>10-24 20:13</td><td>钢圈</td><td>发起询价，要求确认打样时间与INMETRO认证</td><td>Lina Gao</td><td>已发起</td></tr>
+          <tr><td>10-26 13:30</td><td>钢圈</td><td>承诺下班前回复预计答复时间</td><td>魏锦星</td><td>已完成</td></tr>
+          <tr><td>10-26 16:40</td><td>钢圈</td><td>客户5问题：2个已答复，3个预计周三前答复</td><td>魏锦星</td><td>跟进中</td></tr>
+          <tr><td>10-26 16:43</td><td>钢圈</td><td>要求周三答复时同步回复成本影响</td><td>Lina Gao</td><td>跟进中</td></tr>
+          <tr><td>10-27 08:47</td><td>钢圈</td><td>确认样品尺寸约73mm</td><td>魏锦星</td><td>已完成</td></tr>
+          <tr><td>10-28 17:34</td><td>门锁部件</td><td>发出门锁部件回复报告（中英双语）</td><td>魏锦星</td><td>已完成</td></tr>
+          <tr><td>10-28 22:01</td><td>门锁部件</td><td>客人接受轻微张开，要求开口最大74mm</td><td>Lina Gao</td><td>已确认</td></tr>
+          <tr><td>11-04 21:56</td><td>铝型材6005</td><td>发起铝型材询价</td><td>Lina Gao</td><td>已发起</td></tr>
+          <tr><td>11-05 07:46</td><td>铝型材6005</td><td>采购确认收到</td><td>李小莹</td><td>待报价</td></tr>
+          <tr><td>11-09 18:17</td><td>恒温阀</td><td>发起恒温阀替换询价</td><td>Lina Gao</td><td>已发起</td></tr>
+          <tr><td>11-16 19:38</td><td>恒温阀</td><td>确定报价口径：注明尺寸/材质未明确</td><td>Lina Gao</td><td>已确认</td></tr>
+          <tr><td>11-30 13:39</td><td>铝型材1130</td><td>确认已报过价（重复询价）</td><td>刘塬</td><td>已闭环</td></tr>
+          <tr><td>12-02 18:23</td><td>偏心组件</td><td>发出大货与客户样品照片包</td><td>BYF质检</td><td>已完成</td></tr>
+          <tr><td>12-03 01:17</td><td>偏心组件</td><td>客人无异常反馈，通知正常出货</td><td>Lina Gao</td><td>已闭环</td></tr>
+          <tr><td>12-07 21:50</td><td>支腿</td><td>数量更正为8000pcs以上/年</td><td>Lina Gao</td><td>待报价</td></tr>
+          <tr><td>12-09 10:44</td><td>板簧</td><td>发起重点板簧询价，要求当天报价</td><td>Lina Gao</td><td>待报价</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">16 个关键节点 · 按聊天发生顺序 · 可追溯每一条判断依据</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click',function(){
+      document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.t).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

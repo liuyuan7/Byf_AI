@@ -1,0 +1,70 @@
+# ============================================================
+# BYF·聚途平台 生产部署编排（Docker Compose）
+# 用法：cd jutu/deploy && cp env.example .env && 编辑 .env && docker compose up -d --build
+# ============================================================
+name: jutu
+
+services:
+  # ---------- PostgreSQL 数据库 ----------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jutu
+      POSTGRES_USER: jutu
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jutu -d jutu"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    # 不对宿主机开放端口（只允许容器间访问）；需要远程连库调试时再放开：
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+
+  # ---------- Django 后端（gunicorn） ----------
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    image: jutu-backend:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # 容器内固定用 postgres，连接容器内的 db 服务
+      DB_ENGINE: postgres
+      DB_NAME: jutu
+      DB_USER: jutu
+      DB_HOST: db
+      DB_PORT: "5432"
+    volumes:
+      - media:/app/media          # 上传附件（供应商质检报告等）
+      - static:/app/staticfiles   # Django 静态文件（collectstatic 产物）
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  # ---------- Nginx：前端页面 + 反向代理 ----------
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+    image: jutu-web:latest
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    volumes:
+      - static:/app/static:ro
+      - media:/app/media:ro
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  media:
+  static:

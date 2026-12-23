@@ -1,0 +1,1087 @@
+{
+  "grades": [
+    {
+      "id": 1,
+      "name": "45#",
+      "category": "碳结钢",
+      "standard": "GB/T699",
+      "common_spec": "Φ20-85",
+      "is_common": 1
+    },
+    {
+      "id": 2,
+      "name": "Q235B",
+      "category": "碳结钢",
+      "standard": "GB/T700",
+      "common_spec": "Φ12-60",
+      "is_common": 1
+    },
+    {
+      "id": 3,
+      "name": "Q355B",
+      "category": "碳结钢",
+      "standard": "GB/T1591",
+      "common_spec": "Φ12-60",
+      "is_common": 1
+    },
+    {
+      "id": 4,
+      "name": "20#",
+      "category": "碳结钢",
+      "standard": "GB/T699",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 5,
+      "name": "60#",
+      "category": "碳结钢",
+      "standard": "GB/T699",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 6,
+      "name": "A3",
+      "category": "碳结钢",
+      "standard": "GB/T700",
+      "common_spec": "Φ12-60",
+      "is_common": 0
+    },
+    {
+      "id": 7,
+      "name": "40Cr",
+      "category": "合结钢",
+      "standard": "GB/T3077",
+      "common_spec": "Φ20-90",
+      "is_common": 1
+    },
+    {
+      "id": 8,
+      "name": "42CrMo",
+      "category": "合结钢",
+      "standard": "GB/T3077",
+      "common_spec": "Φ20-80",
+      "is_common": 1
+    },
+    {
+      "id": 9,
+      "name": "35CrMo",
+      "category": "合结钢",
+      "standard": "GB/T3077",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 10,
+      "name": "20CrMnTi",
+      "category": "合结钢",
+      "standard": "GB/T3077",
+      "common_spec": "Φ20-60",
+      "is_common": 1
+    },
+    {
+      "id": 11,
+      "name": "16MnCr5",
+      "category": "合结钢",
+      "standard": "EN10084",
+      "common_spec": "Φ20-60",
+      "is_common": 0
+    },
+    {
+      "id": 12,
+      "name": "8620",
+      "category": "合结钢",
+      "standard": "ASTM A29",
+      "common_spec": "Φ20-60",
+      "is_common": 0
+    },
+    {
+      "id": 13,
+      "name": "12Cr1MoV",
+      "category": "合结钢",
+      "standard": "GB/T3077",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 14,
+      "name": "38CrMoAl",
+      "category": "合结钢",
+      "standard": "GB/T3077",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 15,
+      "name": "60Si2Mn",
+      "category": "弹簧钢",
+      "standard": "GB/T1222",
+      "common_spec": "Φ20-70",
+      "is_common": 1
+    },
+    {
+      "id": 16,
+      "name": "65Mn",
+      "category": "弹簧钢",
+      "standard": "GB/T1222",
+      "common_spec": "Φ6-50",
+      "is_common": 1
+    },
+    {
+      "id": 17,
+      "name": "50CrVA",
+      "category": "弹簧钢",
+      "standard": "GB/T1222",
+      "common_spec": "Φ20-60",
+      "is_common": 0
+    },
+    {
+      "id": 18,
+      "name": "55Cr3",
+      "category": "弹簧钢",
+      "standard": "GB/T1222",
+      "common_spec": "Φ20-60",
+      "is_common": 0
+    },
+    {
+      "id": 19,
+      "name": "SUP9",
+      "category": "弹簧钢",
+      "standard": "JIS G4801",
+      "common_spec": "Φ20-60",
+      "is_common": 0
+    },
+    {
+      "id": 20,
+      "name": "GCr15",
+      "category": "轴承钢",
+      "standard": "GB/T18254",
+      "common_spec": "Φ20-60",
+      "is_common": 1
+    },
+    {
+      "id": 21,
+      "name": "GCr15SiMn",
+      "category": "轴承钢",
+      "standard": "GB/T18254",
+      "common_spec": "Φ60-120",
+      "is_common": 0
+    },
+    {
+      "id": 22,
+      "name": "304",
+      "category": "不锈钢",
+      "standard": "GB/T20878",
+      "common_spec": "Φ20-80",
+      "is_common": 1
+    },
+    {
+      "id": 23,
+      "name": "316",
+      "category": "不锈钢",
+      "standard": "GB/T20878",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 24,
+      "name": "201",
+      "category": "不锈钢",
+      "standard": "GB/T20878",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 25,
+      "name": "304L",
+      "category": "不锈钢",
+      "standard": "GB/T20878",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 26,
+      "name": "316L",
+      "category": "不锈钢",
+      "standard": "GB/T20878",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 27,
+      "name": "430",
+      "category": "不锈钢",
+      "standard": "GB/T20878",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 28,
+      "name": "2Cr13",
+      "category": "不锈钢",
+      "standard": "GB/T1220",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 29,
+      "name": "QT450-10",
+      "category": "球墨铸铁",
+      "standard": "GB/T1348",
+      "common_spec": "—",
+      "is_common": 0
+    },
+    {
+      "id": 30,
+      "name": "QT500-7",
+      "category": "球墨铸铁",
+      "standard": "GB/T1348",
+      "common_spec": "—",
+      "is_common": 0
+    },
+    {
+      "id": 31,
+      "name": "HT200",
+      "category": "灰铸铁",
+      "standard": "GB/T9439",
+      "common_spec": "—",
+      "is_common": 0
+    },
+    {
+      "id": 32,
+      "name": "ZG230-450",
+      "category": "铸钢",
+      "standard": "GB/T11352",
+      "common_spec": "—",
+      "is_common": 0
+    },
+    {
+      "id": 33,
+      "name": "1060",
+      "category": "纯铝",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 0
+    },
+    {
+      "id": 34,
+      "name": "5052",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 1
+    },
+    {
+      "id": 35,
+      "name": "5083",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 0
+    },
+    {
+      "id": 36,
+      "name": "6061",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 1
+    },
+    {
+      "id": 37,
+      "name": "6063",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 1
+    },
+    {
+      "id": 38,
+      "name": "6082",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 0
+    },
+    {
+      "id": 39,
+      "name": "7075",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 0
+    },
+    {
+      "id": 40,
+      "name": "2024",
+      "category": "铝合金",
+      "standard": "GB/T3190",
+      "common_spec": "Φ20-100",
+      "is_common": 0
+    },
+    {
+      "id": 41,
+      "name": "ADC12",
+      "category": "压铸铝",
+      "standard": "YS/T282",
+      "common_spec": "锭",
+      "is_common": 1
+    },
+    {
+      "id": 42,
+      "name": "A356",
+      "category": "铸铝",
+      "standard": "GB/T1173",
+      "common_spec": "锭",
+      "is_common": 0
+    },
+    {
+      "id": 43,
+      "name": "T1",
+      "category": "紫铜",
+      "standard": "GB/T5231",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 44,
+      "name": "T2",
+      "category": "紫铜",
+      "standard": "GB/T5231",
+      "common_spec": "Φ20-80",
+      "is_common": 1
+    },
+    {
+      "id": 45,
+      "name": "TU1",
+      "category": "无氧铜",
+      "standard": "GB/T5231",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 46,
+      "name": "H59",
+      "category": "黄铜",
+      "standard": "GB/T5232",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 47,
+      "name": "H62",
+      "category": "黄铜",
+      "standard": "GB/T5232",
+      "common_spec": "Φ20-80",
+      "is_common": 1
+    },
+    {
+      "id": 48,
+      "name": "HPb59-1",
+      "category": "黄铜",
+      "standard": "GB/T5232",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 49,
+      "name": "QSn6.5-0.1",
+      "category": "锡青铜",
+      "standard": "GB/T5233",
+      "common_spec": "Φ20-80",
+      "is_common": 0
+    },
+    {
+      "id": 50,
+      "name": "ZCuSn10Pb1",
+      "category": "铸造青铜",
+      "standard": "GB/T1176",
+      "common_spec": "锭",
+      "is_common": 0
+    }
+  ],
+  "prices": [
+    {
+      "id": 1,
+      "grade_id": 1,
+      "region": "杭州",
+      "mill": "杭钢",
+      "spec": "Φ30-85",
+      "price": 3340,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网 12/17 仓库自提"
+    },
+    {
+      "id": 2,
+      "grade_id": 1,
+      "region": "玉环",
+      "mill": "淮钢",
+      "spec": "Φ41-60",
+      "price": 3570,
+      "quote_date": "2026-12-14",
+      "kind": "实价",
+      "src": "我的钢铁网·玉环 12/14"
+    },
+    {
+      "id": 3,
+      "grade_id": 1,
+      "region": "诸暨",
+      "mill": "淮钢",
+      "spec": "Φ41-60",
+      "price": 3480,
+      "quote_date": "2026-12-07",
+      "kind": "实价",
+      "src": "我的钢铁网·绍兴库 12/7"
+    },
+    {
+      "id": 4,
+      "grade_id": 2,
+      "region": "上海",
+      "mill": "",
+      "spec": "Φ12-60",
+      "price": 3250,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·工业普圆 12/17"
+    },
+    {
+      "id": 5,
+      "grade_id": 3,
+      "region": "上海",
+      "mill": "",
+      "spec": "Φ12-60",
+      "price": 3620,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·工业普圆 12/17"
+    },
+    {
+      "id": 6,
+      "grade_id": 4,
+      "region": "山东",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 3060,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·山东 12/17"
+    },
+    {
+      "id": 7,
+      "grade_id": 5,
+      "region": "全国",
+      "mill": "济钢",
+      "spec": "Φ20-55",
+      "price": 4690,
+      "quote_date": "2026-12-11",
+      "kind": "参照",
+      "src": "济钢出厂 12/11（20#-55#档，60#无单独挂牌）"
+    },
+    {
+      "id": 8,
+      "grade_id": 6,
+      "region": "全国",
+      "mill": "",
+      "spec": "Φ12-60",
+      "price": 3200,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "按 Q235B 折算，A3 无单独挂牌"
+    },
+    {
+      "id": 9,
+      "grade_id": 7,
+      "region": "杭州",
+      "mill": "",
+      "spec": "Φ20-90",
+      "price": 3550,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网 12/17"
+    },
+    {
+      "id": 10,
+      "grade_id": 7,
+      "region": "天津",
+      "mill": "",
+      "spec": "Φ20-90",
+      "price": 3600,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·天津 12/17"
+    },
+    {
+      "id": 11,
+      "grade_id": 8,
+      "region": "无锡",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 4600,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网 12/17（35/42CrMo 合并价）"
+    },
+    {
+      "id": 12,
+      "grade_id": 9,
+      "region": "杭州",
+      "mill": "沙钢",
+      "spec": "Φ20-80",
+      "price": 4550,
+      "quote_date": "2026-12-11",
+      "kind": "实价",
+      "src": "沙钢 4435 + 无锡 4670 区间"
+    },
+    {
+      "id": 13,
+      "grade_id": 10,
+      "region": "无锡",
+      "mill": "",
+      "spec": "Φ20-60",
+      "price": 3730,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网 12/17"
+    },
+    {
+      "id": 14,
+      "grade_id": 10,
+      "region": "常州",
+      "mill": "",
+      "spec": "Φ50",
+      "price": 3690,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·常州 12/17"
+    },
+    {
+      "id": 15,
+      "grade_id": 13,
+      "region": "全国",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 4200,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "零售挂牌 4000-4500 取中"
+    },
+    {
+      "id": 16,
+      "grade_id": 14,
+      "region": "全国",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 5650,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "零售挂牌 5500-5800 取中"
+    },
+    {
+      "id": 17,
+      "grade_id": 15,
+      "region": "济钢",
+      "mill": "济钢",
+      "spec": "Φ20-70",
+      "price": 5110,
+      "quote_date": "2026-12-11",
+      "kind": "实价",
+      "src": "济钢出厂 12/11"
+    },
+    {
+      "id": 18,
+      "grade_id": 15,
+      "region": "全国",
+      "mill": "中天",
+      "spec": "Φ20-70",
+      "price": 4800,
+      "quote_date": "2026-12-11",
+      "kind": "实价",
+      "src": "中天 60Si2MnA 出厂 12/11"
+    },
+    {
+      "id": 19,
+      "grade_id": 16,
+      "region": "全国",
+      "mill": "沙钢",
+      "spec": "Φ6-50",
+      "price": 4040,
+      "quote_date": "2026-12-11",
+      "kind": "实价",
+      "src": "沙钢出厂 12/11"
+    },
+    {
+      "id": 20,
+      "grade_id": 16,
+      "region": "济钢",
+      "mill": "济钢",
+      "spec": "Φ6-50",
+      "price": 4870,
+      "quote_date": "2026-12-11",
+      "kind": "实价",
+      "src": "济钢出厂 12/11"
+    },
+    {
+      "id": 21,
+      "grade_id": 17,
+      "region": "济钢",
+      "mill": "济钢",
+      "spec": "Φ20-60",
+      "price": 5340,
+      "quote_date": "2026-12-11",
+      "kind": "实价",
+      "src": "济钢出厂 12/11"
+    },
+    {
+      "id": 22,
+      "grade_id": 18,
+      "region": "淮钢",
+      "mill": "淮钢",
+      "spec": "扁钢",
+      "price": 4380,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "淮钢扁钢挂牌，圆钢无公开价"
+    },
+    {
+      "id": 23,
+      "grade_id": 20,
+      "region": "国内",
+      "mill": "",
+      "spec": "Φ20-60",
+      "price": 5900,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网 12/17"
+    },
+    {
+      "id": 24,
+      "grade_id": 20,
+      "region": "国内",
+      "mill": "",
+      "spec": "连铸",
+      "price": 4863,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "连铸轴承钢指数 12/17"
+    },
+    {
+      "id": 25,
+      "grade_id": 22,
+      "region": "杭州",
+      "mill": "德龙",
+      "spec": "Φ20-80",
+      "price": 13600,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网 12/17"
+    },
+    {
+      "id": 26,
+      "grade_id": 22,
+      "region": "全国",
+      "mill": "青山",
+      "spec": "Φ20-80",
+      "price": 13400,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "青山报价 12/17"
+    },
+    {
+      "id": 56,
+      "grade_id": 23,
+      "region": "全国",
+      "mill": "青山",
+      "spec": "中厚板",
+      "price": 28300,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "按 316L 中厚板折算，316 无单独挂牌"
+    },
+    {
+      "id": 27,
+      "grade_id": 26,
+      "region": "全国",
+      "mill": "青山",
+      "spec": "中厚板",
+      "price": 28300,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·316L中厚板 12/17"
+    },
+    {
+      "id": 28,
+      "grade_id": 24,
+      "region": "佛山",
+      "mill": "",
+      "spec": "冷轧",
+      "price": 7600,
+      "quote_date": "2026-12-09",
+      "kind": "实价",
+      "src": "佛山冷轧基价 12/9"
+    },
+    {
+      "id": 29,
+      "grade_id": 25,
+      "region": "全国",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 13600,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "按 304 折算，304L 无单独挂牌"
+    },
+    {
+      "id": 30,
+      "grade_id": 27,
+      "region": "无锡",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 14000,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "430 圆棒零售价，行情页打码"
+    },
+    {
+      "id": 31,
+      "grade_id": 28,
+      "region": "无锡",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 12500,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·无锡 12/17"
+    },
+    {
+      "id": 32,
+      "grade_id": 29,
+      "region": "华东",
+      "mill": "",
+      "spec": "生铁基准",
+      "price": 3050,
+      "quote_date": "2026-12-17",
+      "kind": "基准",
+      "src": "Q10 生铁 2890-3230 取中，成品棒材另计"
+    },
+    {
+      "id": 33,
+      "grade_id": 30,
+      "region": "华东",
+      "mill": "",
+      "spec": "生铁基准",
+      "price": 3000,
+      "quote_date": "2026-12-17",
+      "kind": "基准",
+      "src": "Q12 生铁约 3000，成品棒材另计"
+    },
+    {
+      "id": 34,
+      "grade_id": 31,
+      "region": "全国",
+      "mill": "",
+      "spec": "铸件",
+      "price": 3750,
+      "quote_date": "2026-12-05",
+      "kind": "基准",
+      "src": "铸件 2000-5500 视工艺，取中"
+    },
+    {
+      "id": 35,
+      "grade_id": 33,
+      "region": "长江",
+      "mill": "",
+      "spec": "普板",
+      "price": 21650,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·1060普板 12/15"
+    },
+    {
+      "id": 36,
+      "grade_id": 34,
+      "region": "长江",
+      "mill": "",
+      "spec": "板",
+      "price": 23350,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·5052板 12/15"
+    },
+    {
+      "id": 37,
+      "grade_id": 34,
+      "region": "重庆",
+      "mill": "",
+      "spec": "板",
+      "price": 24880,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·重庆 12/17"
+    },
+    {
+      "id": 38,
+      "grade_id": 35,
+      "region": "长江",
+      "mill": "",
+      "spec": "板",
+      "price": 24950,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·5083板 12/15"
+    },
+    {
+      "id": 39,
+      "grade_id": 36,
+      "region": "长江",
+      "mill": "",
+      "spec": "H112板",
+      "price": 23150,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·6061-H112 12/15"
+    },
+    {
+      "id": 40,
+      "grade_id": 36,
+      "region": "长江",
+      "mill": "",
+      "spec": "T6板",
+      "price": 25750,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·6061-T6 12/15"
+    },
+    {
+      "id": 41,
+      "grade_id": 37,
+      "region": "长江",
+      "mill": "",
+      "spec": "型材",
+      "price": 24000,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "型材 23370-24260 + 加工费 790"
+    },
+    {
+      "id": 42,
+      "grade_id": 38,
+      "region": "长江",
+      "mill": "",
+      "spec": "板",
+      "price": 25150,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·6082板 12/15"
+    },
+    {
+      "id": 43,
+      "grade_id": 39,
+      "region": "全国",
+      "mill": "",
+      "spec": "零售棒",
+      "price": 24500,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "零售棒 24000-25000 取中"
+    },
+    {
+      "id": 44,
+      "grade_id": 41,
+      "region": "长江",
+      "mill": "",
+      "spec": "锭",
+      "price": 21600,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "长江有色·ADC12 12/17"
+    },
+    {
+      "id": 45,
+      "grade_id": 41,
+      "region": "南海",
+      "mill": "",
+      "spec": "锭",
+      "price": 20750,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "南海有色·ADC12 12/17"
+    },
+    {
+      "id": 46,
+      "grade_id": 42,
+      "region": "长江",
+      "mill": "",
+      "spec": "锭",
+      "price": 20350,
+      "quote_date": "2026-12-15",
+      "kind": "实价",
+      "src": "长江有色·A356锭 12/15"
+    },
+    {
+      "id": 47,
+      "grade_id": 43,
+      "region": "全国",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 99150,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "按 T2 紫铜板折算，T1 无单独挂牌"
+    },
+    {
+      "id": 48,
+      "grade_id": 44,
+      "region": "长江",
+      "mill": "",
+      "spec": "板",
+      "price": 99150,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "长江有色·T2紫铜板 12/17"
+    },
+    {
+      "id": 49,
+      "grade_id": 44,
+      "region": "长江",
+      "mill": "",
+      "spec": "棒",
+      "price": 98350,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "长江有色·T2紫铜棒 12/17"
+    },
+    {
+      "id": 50,
+      "grade_id": 45,
+      "region": "全国",
+      "mill": "",
+      "spec": "棒",
+      "price": 72000,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "无氧铜棒 68000-76000 取中"
+    },
+    {
+      "id": 51,
+      "grade_id": 46,
+      "region": "山东",
+      "mill": "",
+      "spec": "棒",
+      "price": 69700,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "我的钢铁网·山东 H59棒 12/17"
+    },
+    {
+      "id": 52,
+      "grade_id": 47,
+      "region": "长江",
+      "mill": "",
+      "spec": "棒",
+      "price": 74550,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "长江有色·H62黄铜棒 12/17"
+    },
+    {
+      "id": 53,
+      "grade_id": 47,
+      "region": "长江",
+      "mill": "",
+      "spec": "板",
+      "price": 70350,
+      "quote_date": "2026-12-17",
+      "kind": "实价",
+      "src": "长江有色·H62黄铜板 12/17"
+    },
+    {
+      "id": 54,
+      "grade_id": 49,
+      "region": "全国",
+      "mill": "",
+      "spec": "Φ20-80",
+      "price": 77000,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "零售零切 56000-98000 离散大，取中"
+    },
+    {
+      "id": 55,
+      "grade_id": 50,
+      "region": "全国",
+      "mill": "",
+      "spec": "锭",
+      "price": 80000,
+      "quote_date": "2026-12-17",
+      "kind": "参照",
+      "src": "铸造件 70000-90000 取中"
+    }
+  ],
+  "quotes": [
+    {
+      "id": 1,
+      "grade_id": 1,
+      "quote_no": "XJ1326100201",
+      "region": "玉环",
+      "spec": "Φ41-60",
+      "price": 3500,
+      "quote_date": "2026-12-10",
+      "note": "Lina 焊接防飞溅喷剂配件",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "grade_id": 7,
+      "quote_no": "XJ1326100188",
+      "region": "杭州",
+      "spec": "Φ20-90",
+      "price": 3600,
+      "quote_date": "2026-12-05",
+      "note": "常规报价",
+      "status": "approved"
+    }
+  ],
+  "deals": [
+    {
+      "id": 1,
+      "grade_id": 1,
+      "region": "玉环",
+      "spec": "Φ41-60",
+      "price": 3560,
+      "quote_date": "2026-12-15",
+      "note": "供应商A"
+    }
+  ],
+  "routes": [
+    {
+      "id": 1,
+      "origin": "青岛",
+      "destination": "梁山",
+      "km": 476,
+      "price": 210
+    },
+    {
+      "id": 2,
+      "origin": "南昌",
+      "destination": "梁山",
+      "km": 930,
+      "price": 240
+    },
+    {
+      "id": 3,
+      "origin": "湘潭",
+      "destination": "梁山",
+      "km": 1100,
+      "price": 265
+    },
+    {
+      "id": 4,
+      "origin": "杭州",
+      "destination": "梁山",
+      "km": 800,
+      "price": 260
+    }
+  ]
+}

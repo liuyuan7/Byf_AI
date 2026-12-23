@@ -1,0 +1,14 @@
+# Docker 构建时排除的文件（防止大文件/敏感文件进镜像）
+backend/.venv
+backend/db.sqlite3
+backend/media
+backend/.drawing_data
+backend/staticfiles
+backend/__pycache__
+**/__pycache__
+*.pyc
+frontend/node_modules
+frontend/dist
+.idea
+.git
+*.md

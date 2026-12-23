@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="docx-page-size" content="A4">
+  <title>钢圈 INMETRO 认证申请流程指南</title>
+  <style>
+  /* 页面规则：正文页脚居中页码，封面无页脚 */
+  @page {
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+  :root {
+    /* Typography tokens (business-modern) */
+    --typography-fontFamily-heading: "黑体", SimHei, sans-serif;
+    --typography-fontFamily-body: "宋体", SimSun, serif;
+    --typography-fontSize-h1: 22pt;
+    --typography-fontSize-h2: 16pt;
+    --typography-fontSize-h3: 13pt;
+    --typography-fontSize-body: 12pt;
+    --typography-fontSize-small: 10pt;
+    --typography-lineHeight-body: 1.6;
+    --typography-fontWeight-bold: 700;
+    --typography-fontWeight-normal: 400;
+    /* Color tokens (business-modern) */
+    --color-primary: #1565C0;
+    --color-secondary: #0288D1;
+    --color-heading: #1A237E;
+    --color-text: #212121;
+    --color-muted: #616161;
+    --color-border: #E0E0E0;
+    --color-highlight: #F5F7FA;
+    --color-danger: #E53935;
+    --color-bg: #FFFFFF;
+    /* Spacing tokens */
+    --sp-08: 0.8em;
+    --sp-05: 0.5em;
+    --sp-04: 0.4em;
+    --sp-03: 0.3em;
+    --sp-02: 0.2em;
+    --sp-15: 1.5em;
+    --sp-table: 0.5em 0.8em;
+    --sp-note: 0.6em 0.8em;
+    /* Layout tokens */
+    --layout-margin: 2.5cm;
+    /* Aliases */
+    --fs-h1: var(--typography-fontSize-h1);
+    --fs-h2: var(--typography-fontSize-h2);
+    --fs-h3: var(--typography-fontSize-h3);
+    --fs-body: var(--typography-fontSize-body);
+    --fs-small: var(--typography-fontSize-small);
+    --ff-heading: var(--typography-fontFamily-heading);
+    --ff-body: var(--typography-fontFamily-body);
+    --lh-body: var(--typography-lineHeight-body);
+    --fw-bold: var(--typography-fontWeight-bold);
+    --spacing-paragraph: 0.75em;
+    --spacing-section: 2em;
+    --spacing-block: 1em;
+    --margin-page: var(--layout-margin);
+    --page-content-width: 15.6cm;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); color: var(--color-text); background: var(--color-bg); max-width: var(--page-content-width); margin-left: auto; margin-right: auto; }
+
+  /* Cover */
+  .report-cover { padding: var(--margin-page); min-height: 60vh; background: var(--color-highlight); }
+  .cover-category { font-size: var(--fs-h3); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); letter-spacing: 0.08em; margin-bottom: var(--sp-08); text-align: left; }
+  .cover-title { font-size: var(--fs-h1); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-bottom: var(--sp-05); text-align: left; }
+  .cover-subtitle { font-size: var(--fs-h3); color: var(--color-muted); margin-bottom: var(--spacing-section); text-align: left; }
+  .cover-meta { font-size: var(--fs-small); color: var(--color-muted); text-align: left; }
+
+  /* TOC */
+  .doc-toc { padding: var(--spacing-block) var(--margin-page); background: var(--color-bg); border-bottom: 1px solid var(--color-border); }
+  .toc-title { font-weight: var(--fw-bold); margin-bottom: var(--sp-05); font-family: var(--ff-heading); }
+  .toc-list, .toc-list ol, .toc-list ul { list-style: none; list-style-type: none; padding-left: var(--sp-15); }
+  .toc-list li { margin-bottom: var(--sp-03); text-indent: 0; }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  /* Executive summary */
+  .executive-summary { margin: var(--spacing-section) var(--margin-page); padding: var(--spacing-section); border-left: 4px solid var(--color-primary); background: var(--color-highlight); }
+  .summary-header h2 { font-size: var(--fs-h2); font-family: var(--ff-heading); margin-bottom: var(--spacing-block); text-indent: 0; }
+  .summary-body p { text-indent: 2em; margin-bottom: var(--spacing-paragraph); }
+
+  /* Main body */
+  .report-body { padding: var(--spacing-section) var(--margin-page); }
+  .report-body h2 { font-size: var(--fs-h2); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-top: var(--spacing-section); margin-bottom: var(--spacing-paragraph); text-indent: 0; }
+  .report-body h3 { font-size: var(--fs-h3); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-heading); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); text-indent: 0; }
+  .report-body p { margin-bottom: var(--spacing-paragraph); text-indent: 2em; }
+  .report-body ol, .report-body ul { margin: 0 0 var(--spacing-paragraph) 2em; }
+  .report-body li { margin-bottom: var(--sp-03); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin-bottom: var(--spacing-block); font-size: var(--fs-small); }
+  caption { caption-side: top; font-weight: var(--fw-bold); text-align: left; margin-bottom: var(--sp-04); font-size: var(--fs-small); color: var(--color-muted); }
+  th, td { padding: var(--sp-table); border: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+  th { background: var(--color-highlight); font-family: var(--ff-heading); font-weight: var(--fw-bold); }
+  td p { text-indent: 0; margin-bottom: var(--sp-02); }
+
+  /* Metrics table (executive summary highlights) */
+  table.metrics td { text-align: center; background: var(--color-bg); }
+  table.metrics td.metric-label { background: var(--color-highlight); font-family: var(--ff-heading); font-weight: var(--fw-bold); color: var(--color-primary); }
+
+  /* Emphasis */
+  .data-emphasis { color: var(--color-danger); font-weight: var(--fw-bold); }
+  .note-warn { border-left: 4px solid var(--color-danger); background: var(--color-highlight); padding: var(--sp-note); text-indent: 0 !important; margin-bottom: var(--spacing-paragraph); }
+  .note-warn strong { color: var(--color-danger); }
+
+  .appendix { padding-top: var(--spacing-section); border-top: 1px solid var(--color-border); }
+  </style>
+</head>
+<body>
+  <section role="cover" class="report-cover">
+    <p class="cover-category">认证指南</p>
+    <p class="cover-title">钢圈 INMETRO 认证申请流程指南</p>
+    <p class="cover-subtitle">从确认适用法规到获证出货的完整流程说明</p>
+    <div class="cover-meta">
+      <p>2026 年 10 月 | 版本 V1.0 | 适用于有钢圈 INMETRO 认证需求的企业参考</p>
+    </div>
+  </section>
+
+  <section role="cover">
+    <nav class="doc-toc" aria-label="文档目录">
+      <p class="toc-title">目录</p>
+      <ol class="toc-list">
+        <li><a href="#section-1">一、INMETRO 认证是什么</a></li>
+        <li><a href="#section-2">二、钢圈认证的适用法规与标准</a></li>
+        <li><a href="#section-3">三、开始认证前的准备</a></li>
+        <li><a href="#section-4">四、认证申请全流程（六个步骤）</a>
+          <ol>
+            <li><a href="#sub-4-1">第一步：选定认证机构（OCP）并提交申请</a></li>
+            <li><a href="#sub-4-2">第二步：准备技术文件</a></li>
+            <li><a href="#sub-4-3">第三步：送样测试</a></li>
+            <li><a href="#sub-4-4">第四步：工厂审核</a></li>
+            <li><a href="#sub-4-5">第五步：发证与 INMETRO 注册</a></li>
+            <li><a href="#sub-4-6">第六步：产品打标与出货</a></li>
+          </ol>
+        </li>
+        <li><a href="#section-5">五、周期与费用参考</a></li>
+        <li><a href="#section-6">六、获证后的持续义务</a></li>
+        <li><a href="#section-7">七、常见问题与避坑清单</a></li>
+      </ol>
+    </nav>
+  </section>
+
+  <section role="body" class="report-body" data-page-restart="1">
+    <div class="executive-summary">
+      <div class="summary-header">
+        <h2>导读</h2>
+      </div>
+      <table class="metrics">
+        <thead>
+          <tr>
+            <th>认证模式</th>
+            <th>典型总周期</th>
+            <th>证书有效期</th>
+            <th>核心测试项目</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>模式 5<br>（测试＋审厂＋年监）</td>
+            <td><span class="data-emphasis">3—4 个月</span><br>（顺利情形，整改另计）</td>
+            <td><span class="data-emphasis">4—5 年</span><br>（每年监督审核）</td>
+            <td>7 项<br>（疲劳/冲击/气密等）</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="summary-body">
+        <p>钢圈（钢制车轮）属于巴西 INMETRO 强制认证目录内的高风险产品，必须完成型式试验、工厂审核并维持年度监督，产品才能进口、清关并在巴西市场销售。本指南面向需要办理钢圈 INMETRO 认证的企业，系统说明认证的基本概念、适用法规、启动前的准备、从申请到出货的六个步骤、周期与费用参考，以及获证后的持续义务。</p>
+      </div>
+    </div>
+
+    <h2 id="section-1">一、INMETRO 认证是什么</h2>
+    <p>INMETRO 是巴西国家计量、质量与技术研究院（Instituto Nacional de Metrologia, Qualidade e Tecnologia）的简称，是巴西的国家级认证监管机构。凡列入 INMETRO 强制认证目录的产品，必须取得认证并加贴认证标志后，才能进口、清关并在巴西销售；未认证产品到港后会被海关扣押、罚款甚至退运。</p>
+    <p>INMETRO 本身不直接受理企业申请。认证的具体执行——受理申请、组织测试、工厂审核、签发证书——由其认可的认证机构完成，这类机构称为 <strong>OCP</strong>（Organismo de Certificação de Produtos，产品认证机构），如 SGS、TÜV Rheinland、Bureau Veritas、UL、IQA 等。企业实际是对接 OCP 完成认证；证书由 OCP 签发，并在 INMETRO 系统（Orquestra）完成注册后方为有效。</p>
+    <p>需要特别注意：<strong>证书持有人（申请人）必须是巴西境内注册的法人</strong>，即持有巴西法人税号（CNPJ）的主体——可以是巴西进口商或客户，也可以是制造商在巴西设立的子公司、或专门提供持证服务的第三方机构。中国公司无法直接持证，这是启动认证前必须先解决的前提问题。更换持证人不需要重新测试审厂，走 OCP 的证书转移程序即可，但须原持证人配合。</p>
+
+    <h2 id="section-2">二、钢圈认证的适用法规与标准</h2>
+    <table>
+      <caption>表 2-1 钢圈认证基本信息</caption>
+      <thead>
+        <tr><th style="width:30%">项目</th><th>内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>适用法规</td><td>Portaria 501/2021（已取代旧版 Portaria 445/2010）</td></tr>
+        <tr><td>适用标准（轻型车）</td><td>ABNT NBR 6750——轿车、SUV 等轻型车钢圈</td></tr>
+        <tr><td>适用标准（商用车）</td><td>ABNT NBR 6751——卡车、货车、挂车钢圈（含铝合金车轮）</td></tr>
+        <tr><td>认证模式</td><td>模式 5：型式试验 + 初始工厂审核 + 获证后年度监督</td></tr>
+        <tr><td>证书有效期</td><td>一般 4—5 年（车轮类通常为 4 年，以 OCP 最终确认条款为准）</td></tr>
+        <tr><td>监督要求</td><td>获证后每年接受监督审核，必要时接受巴西监管机构市场抽样检测</td></tr>
+      </tbody>
+    </table>
+    <p>认证范围按<strong>产品族</strong>划分：同尺寸段、同结构、同工艺的多个型号可归入同一产品族，由一张证书覆盖，是控制认证成本的关键手段。产品规格（尺寸、偏距、载重等级）确定后，应尽早与 OCP 确认归属 NBR 6750 还是 NBR 6751，以及产品族如何划分。</p>
+
+    <h2 id="section-3">三、开始认证前的准备</h2>
+
+    <h3>（一）确认持证主体</h3>
+    <p>确定由哪家巴西境内法人作为证书持有人（申请人），并取得其 CNPJ 及公司注册文件——这是 OCP 受理申请的必要文件。若由巴西客户持证，建议以书面协议约定证书使用权、年度续证义务及终止合作时的证书转移配合义务，避免证书被单方面掌握带来的经营风险。</p>
+
+    <h3>（二）确认产品规格与产品族划分</h3>
+    <p>明确钢圈的具体规格（尺寸、PCD、偏距 ET、中心孔、载重等级），据以确认适用标准与产品族分组方案。同族多型号一张证书，可显著降低测试与证书费用；跨族则需分别测试、分别取证。</p>
+
+    <h3>（三）选定 OCP 并询价</h3>
+    <p>车轮领域经验较丰富的 OCP 为 IQA（巴西专业车辆零部件认证机构），也可同步向 SGS、TÜV Rheinland、Bureau Veritas 等询价比对，综合考虑报价、审厂排期与测试实验室资源。</p>
+
+    <h3>（四）工厂与样品自查</h3>
+    <p>提前完成两项自查，可大幅降低后续返工概率：一是<strong>设备校准</strong>——疲劳试验机、冲击试验机、各类检测量具的校准证书是否在有效期内（校准过期是工厂审核中最常见的不符合项）；二是<strong>样品预测试</strong>——送测前由工厂按标准完成自测，确认设计余量充足。</p>
+
+    <h2 id="section-4">四、认证申请全流程（六个步骤）</h2>
+    <p>认证全流程分为申请、文件、测试、审厂、发证、打标六个步骤，部分步骤可并行推进。各步骤要点如下。</p>
+
+    <h3 id="sub-4-1">第一步：选定认证机构（OCP）并提交申请（2—4 周）</h3>
+    <ol>
+      <li>证书持有人与选定的 OCP 签署认证服务协议，提交申请表、CNPJ 及公司注册文件；</li>
+      <li>与 OCP 确认认证范围与产品族划分方案；</li>
+      <li>提交制造商与证书持有人之间的授权书及关系声明（OCP 要求的格式）。</li>
+    </ol>
+
+    <h3 id="sub-4-2">第二步：准备技术文件（2—4 周，可与第一步并行）</h3>
+    <p>由钢圈生产工厂准备，通常须提供英文或葡萄牙文版本，资质类文件需翻译并公证：</p>
+    <table>
+      <caption>表 4-1 钢圈认证技术文件清单</caption>
+      <thead>
+        <tr><th style="width:34%">文件类别</th><th>具体内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>企业资质文件</td><td>营业执照；ISO 9001 证书（如有 IATF 16949 更利于加快审核）</td></tr>
+        <tr><td>产品图纸</td><td>含 PCD 节圆直径、偏距（ET）、中心孔直径、轮辋轮廓 J 值及全部公差</td></tr>
+        <tr><td>材料证明</td><td>钢材牌号、化学成分分析报告、力学性能（拉伸/屈服强度）报告</td></tr>
+        <tr><td>工艺说明</td><td>冲压、滚型、焊接、涂装全流程说明</td></tr>
+        <tr><td>质量体系文件</td><td>检验规程、设备清单、校准计划</td></tr>
+        <tr><td>标称参数</td><td>载重等级、胎圈座规格等</td></tr>
+        <tr><td>授权文件</td><td>制造商与证书持有人之间的授权书、质量保证协议</td></tr>
+      </tbody>
+    </table>
+    <p class="note-warn"><strong>注意：</strong>&nbsp;&nbsp;提交前务必核对各文件之间的参数一致性（图纸数值、标称参数、申报信息前后一致）。文件自相矛盾是退件重审的常见原因。</p>
+
+    <h3 id="sub-4-3">第三步：送样测试（4—8 周）</h3>
+    <p>样品须为最终量产销售版本，每型号通常需 <span class="data-emphasis">4—6 只样圈</span>（疲劳与冲击为破坏性试验）。样品送 INMETRO 认可实验室测试，可选择已获 OCP 认可的国内实验室（如 ARTC 车辆研究中心），或送巴西本土实验室，按排期与费用综合确定。测试项目如下：</p>
+    <table>
+      <caption>表 4-2 钢圈测试项目与考核内容</caption>
+      <thead>
+        <tr><th style="width:42%">测试项目</th><th>考核内容</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>弯曲疲劳试验</td><td>模拟转向侧向力，考核轮辋与轮盘连接部位强度</td></tr>
+        <tr><td>径向疲劳试验</td><td>模拟连续行驶载荷</td></tr>
+        <tr><td>13° 冲击试验</td><td>模拟过坑冲击，不得开裂或结构分离</td></tr>
+        <tr><td>气密性试验</td><td>轮辋与轮胎接触面密封性</td></tr>
+        <tr><td>材料拉伸、硬度试验</td><td>验证与申报材料一致</td></tr>
+        <tr><td>涂装耐腐蚀试验（盐雾 CASS 或 NSS）</td><td>针对涂层体系</td></tr>
+        <tr><td>尺寸与几何公差检验</td><td>PCD、ET、中心孔必须与图纸申报值一致</td></tr>
+      </tbody>
+    </table>
+    <p class="note-warn"><strong>注意：</strong>&nbsp;&nbsp;测试不通过须整改重测，将延期 1—2 个月——这是认证周期最常被拖延的环节。强烈建议送测前由工厂按标准完成自测预演。</p>
+
+    <h3 id="sub-4-4">第四步：工厂审核（现场约 1—2 周，含排期共 1—2 个月）</h3>
+    <p>OCP 派审核员赴生产工厂现场审核，并现场封样送指定实验室。审核重点如下：</p>
+    <table>
+      <caption>表 4-3 工厂审核重点</caption>
+      <thead>
+        <tr><th style="width:30%">审核重点</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>生产一致性</td><td>量产品与送测样品一致</td></tr>
+        <tr><td>原材料管控</td><td>钢材供应商资质、进料检验记录</td></tr>
+        <tr><td>设备校准状态</td><td>疲劳试验机、冲击试验机、检测量具的校准证书有效期</td></tr>
+        <tr><td>出厂检验能力</td><td>气密性检测、涂层检测能力</td></tr>
+      </tbody>
+    </table>
+    <p>审核发现的不符合项（NC）一般给予 30 天整改窗口，按时关闭后进入发证环节。</p>
+
+    <h3 id="sub-4-5">第五步：发证与 INMETRO 注册（2—4 周）</h3>
+    <p>测试报告与审核报告齐备后，OCP 完成技术评估并签发证书（标注唯一证书编号）；随后由证书持有人在 INMETRO 系统（Orquestra）完成注册，注册状态变为有效（Ativo）后，产品方可进口销售。证书持有人同时负责年度费用的缴纳与证书系统维护。</p>
+
+    <h3 id="sub-4-6">第六步：产品打标与出货（持续执行）</h3>
+    <p>每个钢圈必须<strong>永久性</strong>打印或铸刻以下标记：</p>
+    <ol>
+      <li>INMETRO 标志 + OCP 机构代码 + 证书编号/认可年份；</li>
+      <li>最大载重、质量等级、生产批次号。</li>
+    </ol>
+    <p class="note-warn"><strong>注意：</strong>&nbsp;&nbsp;标记不规范将被海关扣押。打标模板须统一下发给生产工厂，并在每批出货前逐批核查。</p>
+    <p>清关须备齐：INMETRO 证书副本（须可在 INMETRO 官网查询验证）、商业发票、装箱单、原产地证。申报价值须与实际成交一致，低报超过 10% 将触发海关稽查。</p>
+
+    <h2 id="section-5">五、周期与费用参考</h2>
+
+    <h3>（一）关键周期（单产品族）</h3>
+    <table>
+      <caption>表 5-1 关键周期</caption>
+      <thead>
+        <tr><th style="width:55%">阶段</th><th>周期</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>申请 + 文件准备</td><td>4—8 周（可并行）</td></tr>
+        <tr><td>工厂审核</td><td>1—2 个月（含排期）</td></tr>
+        <tr><td>产品测试</td><td>4—8 周</td></tr>
+        <tr><td>发证与注册</td><td>2—4 周</td></tr>
+        <tr><td><strong>合计</strong></td><td><strong>顺利约 3—4 个月；预留测试整改与审核不符合项缓冲后，建议按 4.5—6 个月规划出货</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>（二）费用参考（USD，单产品族）</h3>
+    <table>
+      <caption>表 5-2 费用参考</caption>
+      <thead>
+        <tr><th style="width:55%">项目</th><th>金额参考</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>OCP 申请费 + 证书费</td><td>800—1,500</td></tr>
+        <tr><td>产品测试费（按产品族/型号计）</td><td>3,000—6,000</td></tr>
+        <tr><td>工厂审核费 + 审核员差旅</td><td>2,000—4,000</td></tr>
+        <tr><td>文件葡语翻译与公证</td><td>300—800</td></tr>
+        <tr><td>年度监督（年审 + 年费）</td><td>1,500—3,000/年</td></tr>
+      </tbody>
+    </table>
+    <p>以上金额为市场常见区间，实际以各 OCP 报价为准；增加型号或产品族，测试费相应增加。多家 OCP 比价时，应同时比较报价与审厂排期、实验室资源。</p>
+
+    <h2 id="section-6">六、获证后的持续义务</h2>
+    <ol>
+      <li><strong>年度监督审核：</strong>每年接受 OCP 监督审核（含工厂检查，可能包含突击检查与市场抽检），相关费用由持证方承担；</li>
+      <li><strong>证书状态维护：</strong>在 INMETRO 系统中保持证书状态为有效（Ativo），按期缴纳年费，逾期可能导致证书暂停；</li>
+      <li><strong>变更报备：</strong>认证范围内的任何变更——新增型号、结构、材料、钢材供应商、涂层工艺、生产工厂——必须先向 OCP 报备评估后执行。证书与工厂、产品族绑定，<strong>更换工厂即须重新认证</strong>；擅自变更可导致证书暂停或撤销；</li>
+      <li><strong>续证：</strong>证书到期前提前申请续证，避免出现认证空窗期导致断货；</li>
+      <li><strong>一致性管控：</strong>年审与市场抽检会将量产品与送测样品比对。生产环节的钢材牌号、料厚、涂层等关键要素须与认证状态保持一致。</li>
+    </ol>
+
+    <h2 id="section-7">七、常见问题与避坑清单</h2>
+    <table>
+      <caption>表 7-1 常见问题与应对</caption>
+      <thead>
+        <tr><th style="width:30%">常见问题</th><th>说明与应对</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>测试不通过导致延期</td><td>最常见的延期原因。送测前由工厂按标准自测预演，确认疲劳寿命与冲击余量充足</td></tr>
+        <tr><td>设备校准证书过期</td><td>工厂审核最高频不符合项。启动认证前完成全厂计量器具校准状态自查</td></tr>
+        <tr><td>文件参数前后矛盾</td><td>图纸、规格书、申报信息不一致会被退件。提交前做交叉核对</td></tr>
+        <tr><td>打标不规范被海关扣押</td><td>打标内容与格式须严格符合要求。统一下发打标模板并逐批核查</td></tr>
+        <tr><td>擅自变更导致证书失效</td><td>换钢材、换涂层、换工厂都属重大变更。任何变更先报 OCP 评估</td></tr>
+        <tr><td>无证到港</td><td>证书须在 INMETRO 系统中处于有效状态且可官网查验。切勿在注册完成（Ativo）前发货</td></tr>
+        <tr><td>低报货值触发稽查</td><td>申报价值与实际成交差异超过 10% 将触发海关稽查，影响清关时效</td></tr>
+        <tr><td>周期预估过于乐观</td><td>给测试整改和审核不符合项预留 1—1.5 个月缓冲，不要按理想周期承诺客户交期</td></tr>
+      </tbody>
+    </table>
+
+    <div class="appendix">
+      <h2 id="section-8">附：关键节点一览</h2>
+      <ol>
+        <li>确认产品规格 → 确定适用标准（NBR 6750 / NBR 6751）与产品族划分；</li>
+        <li>确定巴西境内持证主体（CNPJ），必要时签署持证相关书面约定；</li>
+        <li>选定 OCP，签署服务协议并提交申请；</li>
+        <li>工厂准备技术文件（葡语翻译与公证），交叉核对参数一致性；</li>
+        <li>OCP 工厂审核（含现场封样），关闭不符合项；</li>
+        <li>样品送认可实验室测试（7 项），必要时整改重测；</li>
+        <li>OCP 签发证书 → INMETRO 系统注册生效（Ativo）；</li>
+        <li>产品永久打标 → 备齐清关文件 → 发货；</li>
+        <li>每年监督审核 + 变更报备 + 到期续证。</li>
+      </ol>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYF·聚途平台 · 交互原型 V0.2</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei",system-ui,sans-serif; }
+  body { background:#eef0f3; color:#333; font-size:14px; }
+  .hidden { display:none !important; }
+
+  /* ============ 登录页 ============ */
+  #screen-login { position:fixed; inset:0; display:flex; background:#fff; z-index:200; }
+  .login-brand { width:46%; background:linear-gradient(150deg,#0f2340 0%,#1b3a6b 55%,#2563eb 100%); color:#fff; padding:64px 56px; display:flex; flex-direction:column; justify-content:center; }
+  .login-brand .lg { font-size:30px; font-weight:bold; letter-spacing:2px; }
+  .login-brand .lg em { font-style:normal; color:#8fb4ff; font-size:15px; letter-spacing:1px; display:block; margin-top:8px; font-weight:normal; }
+  .login-brand .slogan { margin-top:44px; font-size:26px; line-height:1.5; letter-spacing:3px; }
+  .login-brand .slogan small { display:block; font-size:14px; color:#a9c2ea; letter-spacing:1px; margin-top:14px; }
+  .login-brand .en { margin-top:auto; color:#7f9cc9; font-size:13px; letter-spacing:1px; }
+  .login-panel { flex:1; display:flex; align-items:center; justify-content:center; padding:40px; }
+  .login-box { width:380px; }
+  .login-tabs { display:flex; border-bottom:1px solid #e4e8ef; margin-bottom:26px; }
+  .login-tabs div { flex:1; text-align:center; padding:12px 0; cursor:pointer; color:#888; border-bottom:2px solid transparent; font-size:15px; }
+  .login-tabs div.active { color:#2563eb; border-bottom-color:#2563eb; font-weight:bold; }
+  .login-box h2 { font-size:20px; margin-bottom:6px; }
+  .login-box .tip { color:#999; font-size:12px; margin-bottom:22px; }
+  .fld { margin-bottom:16px; }
+  .fld label { display:block; color:#666; font-size:13px; margin-bottom:6px; }
+  .fld input, .fld select { width:100%; padding:9px 12px; border:1px solid #d6dae1; border-radius:5px; font-size:14px; }
+  .login-btn { width:100%; padding:11px; background:#2563eb; color:#fff; border:none; border-radius:5px; font-size:15px; cursor:pointer; margin-top:6px; }
+  .login-note { margin-top:18px; background:#f5f7fb; border:1px dashed #cfd8e6; border-radius:6px; padding:10px 12px; font-size:12px; color:#7a8699; line-height:1.7; }
+  .demo-account { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .demo-account span { border:1px solid #d6dae1; border-radius:4px; padding:3px 8px; font-size:12px; color:#666; cursor:pointer; }
+  .demo-account span:hover { border-color:#2563eb; color:#2563eb; }
+
+  /* ============ 主框架 ============ */
+  .topbar { height:52px; background:#1f2937; color:#fff; display:flex; align-items:center; padding:0 20px; gap:16px; position:sticky; top:0; z-index:50; }
+  .topbar .logo { font-size:16px; font-weight:bold; letter-spacing:1px; white-space:nowrap; }
+  .topbar .logo em { font-style:normal; font-weight:normal; font-size:12px; color:#93a5bd; margin-left:8px; }
+  .topbar .who { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13px; color:#cbd5e1; }
+  .topbar select { background:#111827; color:#e5e7eb; border:1px solid #4b5563; border-radius:4px; padding:4px 8px; font-size:12px; }
+  .topbar .logout { border:1px solid #4b5563; border-radius:4px; padding:4px 10px; cursor:pointer; font-size:12px; }
+  .topbar .bell { position:relative; display:flex; align-items:center; justify-content:center; width:30px; height:26px; border-radius:4px; cursor:pointer; color:#cbd5e1; }
+  .topbar .bell:hover { background:rgba(255,255,255,.10); color:#fff; }
+  .topbar .bell-num { position:absolute; top:-3px; right:-6px; min-width:15px; height:15px; line-height:15px; text-align:center; background:#dc2626; color:#fff; font-size:10px; border-radius:8px; padding:0 4px; font-weight:bold; }
+  .msg-row td { vertical-align:top; }
+  .msg-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#dc2626; margin-right:6px; vertical-align:middle; }
+  .msg-unread { font-weight:600; color:#101828; }
+  .layout { display:flex; min-height:calc(100vh - 52px); }
+  .sidebar { width:206px; background:#fff; border-right:1px solid #e2e5ea; padding:10px 0; flex-shrink:0; }
+  .mod { padding:12px 18px 6px; font-size:12px; color:#98a2b3; letter-spacing:1px; }
+  .mod-cur { background:#f5f8ff; border-top:1px solid #eef2f9; }
+  .nav-item { padding:9px 18px 9px 28px; cursor:pointer; color:#555; border-left:3px solid transparent; font-size:13.5px; }
+  .nav-item:hover { background:#f6f8fc; }
+  .nav-item.active { background:#eef3fe; color:#2563eb; border-left-color:#2563eb; font-weight:bold; }
+  .main { flex:1; padding:20px; overflow:auto; }
+  .page { display:none; } .page.active { display:block; }
+  .page-title { font-size:18px; font-weight:bold; }
+  .page-sub { color:#8a94a6; margin:6px 0 18px; font-size:13px; }
+
+  /* ============ 组件 ============ */
+  .card { background:#fff; border:1px solid #e2e5ea; border-radius:8px; padding:16px; margin-bottom:16px; }
+  .card h3 { font-size:15px; margin-bottom:12px; }
+  .btn { display:inline-block; background:#2563eb; color:#fff; border:none; padding:7px 15px; border-radius:5px; cursor:pointer; font-size:13px; }
+  .btn.gray { background:#6b7280; } .btn.green { background:#16a34a; } .btn.red { background:#dc2626; }
+  .btn.plain { background:#fff; color:#2563eb; border:1px solid #2563eb; }
+  .btn.sm { padding:3px 9px; font-size:12px; }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  th, td { border:1px solid #e8eaee; padding:8px 10px; text-align:left; font-size:13px; vertical-align:middle; }
+  th { background:#f6f7f9; color:#666; font-weight:normal; white-space:nowrap; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; white-space:nowrap; }
+  .b-blue { background:#e0ecff; color:#2563eb; } .b-green { background:#dcf5e7; color:#16a34a; }
+  .b-orange { background:#fef0dc; color:#d97706; } .b-red { background:#fee2e2; color:#dc2626; }
+  .b-gray { background:#eef0f3; color:#7b8794; } .b-purple { background:#ece9ff; color:#6d28d9; }
+  .toolbar { display:flex; gap:10px; margin-bottom:12px; align-items:center; flex-wrap:wrap; }
+  .toolbar input, .toolbar select { padding:6px 10px; border:1px solid #d6dae1; border-radius:5px; font-size:13px; }
+  .toolbar .right { margin-left:auto; display:flex; gap:8px; }
+  .attach { color:#2563eb; cursor:pointer; }
+  .form-row { display:flex; align-items:flex-start; margin-bottom:14px; }
+  .form-row > label { width:110px; text-align:right; margin:8px 14px 0 0; color:#555; flex-shrink:0; font-size:13px; }
+  .form-row .ctl { flex:1; }
+  .form-row input, .form-row select, .form-row textarea { width:100%; padding:7px 10px; border:1px solid #d6dae1; border-radius:5px; font-size:13px; }
+  .form-row .hint { font-size:12px; color:#98a2b3; margin-top:5px; }
+  .upload-zone { border:1.5px dashed #b9c4d6; border-radius:6px; padding:22px; text-align:center; color:#8894a8; background:#fafbfd; font-size:13px; }
+  .upload-zone b { color:#2563eb; }
+  .req { color:#dc2626; }
+  .modal-mask { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:100; align-items:center; justify-content:center; }
+  .modal-mask.open { display:flex; }
+  .modal { background:#fff; border-radius:10px; width:600px; max-width:94vw; max-height:86vh; overflow:auto; padding:22px; }
+  .modal.wide { width:760px; }
+  .modal h3 { font-size:16px; margin-bottom:4px; }
+  .modal .msub { color:#98a2b3; font-size:12px; margin-bottom:18px; }
+  .modal-foot { text-align:right; margin-top:14px; display:flex; gap:8px; justify-content:flex-end; }
+  .kv { display:grid; grid-template-columns:96px 1fr; row-gap:9px; font-size:13px; }
+  .kv .k { color:#8a94a6; }
+  .split { display:flex; gap:16px; align-items:flex-start; }
+  .split > div { flex:1; min-width:0; }
+  .preview { background:#f4f6fa; border:1px solid #dfe3ea; border-radius:8px; height:300px; display:flex; align-items:center; justify-content:center; color:#98a3b5; font-size:13px; flex-direction:column; gap:6px; }
+  .file-row { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #e8eaee; border-radius:6px; margin-bottom:8px; font-size:13px; background:#fafbfd; }
+  .file-row .fi { width:26px; height:26px; background:#e0ecff; color:#2563eb; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; }
+  .file-row .fc { margin-left:auto; color:#dc2626; cursor:pointer; font-size:12px; }
+  .stat-cards { display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .stat { flex:1; min-width:150px; background:#fff; border:1px solid #e2e5ea; border-radius:8px; padding:14px 18px; }
+  .stat .num { font-size:23px; font-weight:bold; color:#2563eb; }
+  .stat .lbl { color:#8a94a6; font-size:12px; margin-top:2px; }
+  .note { background:#fffbe6; border:1px solid #f2dfa5; border-radius:6px; padding:10px 14px; font-size:12.5px; color:#8a6d1a; margin-bottom:14px; line-height:1.7; }
+  .note.blue { background:#f0f6ff; border-color:#cfe0fb; color:#2c5282; }
+  .timeline { list-style:none; }
+  .timeline li { position:relative; padding:0 0 16px 20px; border-left:2px solid #d8dee8; margin-left:6px; font-size:13px; }
+  .timeline li:last-child { border-left-color:transparent; padding-bottom:0; }
+  .timeline li::before { content:""; position:absolute; left:-6px; top:3px; width:10px; height:10px; border-radius:50%; background:#c3cddb; }
+  .timeline li.done::before { background:#16a34a; }
+  .timeline li.current::before { background:#2563eb; }
+  .timeline .t { display:block; font-size:12px; color:#98a2b3; margin-top:3px; }
+  .check-item { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px dashed #e8eaee; font-size:13px; }
+  .matrix td { text-align:center; } .matrix td:first-child { text-align:left; }
+  .flow { display:flex; align-items:stretch; flex-wrap:wrap; }
+  .fstep { background:#fff; border:1.5px solid #2563eb; color:#1e3a8a; border-radius:8px; padding:9px 13px; min-width:118px; text-align:center; font-size:12.5px; }
+  .fstep small { display:block; color:#8a94a6; font-size:11px; margin-top:3px; }
+  .fstep.gray { border-color:#9aa5b5; color:#555; }
+  .farrow { display:flex; align-items:center; padding:0 7px; color:#8b98ac; font-size:17px; font-weight:bold; }
+  .seg { display:inline-flex; background:#eef1f6; border-radius:8px; padding:3px; gap:2px; }
+  .seg span { padding:6px 14px; font-size:13px; color:#5a6472; border-radius:6px; cursor:pointer; }
+  .seg span.on { background:#fff; color:#1f2a44; font-weight:600; box-shadow:0 1px 3px rgba(16,24,40,.08); }
+  .line-hd { font-size:13.5px; font-weight:600; color:#1f2a44; margin:6px 0 10px; }
+  .perm-tbl td, .perm-tbl th { text-align:center; }
+  .perm-tbl td:first-child, .perm-tbl td:nth-child(2), .perm-tbl th:first-child, .perm-tbl th:nth-child(2) { text-align:left; }
+  .ver-row td { font-size:12.5px; }
+  .ver-cur { background:#f0fdf4; }
+
+  /* 两栏选择器：左侧列表 + 右侧详情（产品配置 / 字段配置 / 角色 / 通知模板） */
+  .picker { display:flex; border:1px solid #e2e5ea; border-radius:8px; overflow:hidden; background:#fff; }
+  .picker-l { width:280px; flex:0 0 280px; border-right:1px solid #e2e5ea; background:#fafbfc; display:flex; flex-direction:column; }
+  .picker-l .pl-search { padding:10px; border-bottom:1px solid #eef1f6; }
+  .picker-l .pl-search input { width:100%; box-sizing:border-box; }
+  .pl-list { max-height:520px; overflow:auto; }
+  .pl-item { padding:10px 12px; border-bottom:1px solid #f1f3f7; cursor:pointer; }
+  .pl-item:hover { background:#f3f6fb; }
+  .pl-item.on { background:#eef4ff; box-shadow:inset 3px 0 0 #2563eb; }
+  .pl-item .t { font-size:13px; font-weight:600; color:#1f2a44; display:flex; justify-content:space-between; gap:6px; align-items:center; }
+  .pl-item .s { font-size:11.5px; color:#98a2b3; margin-top:3px; }
+  .picker-r { flex:1; min-width:0; padding:14px 16px; }
+  .pl-tools { padding:10px; border-top:1px solid #eef1f6; }
+
+  /* 权限树 */
+  .perm-node { border:1px solid #e8ebf0; border-radius:8px; margin-bottom:10px; overflow:hidden; }
+  .perm-node-hd { background:#f8fafc; padding:9px 12px; font-size:13px; font-weight:600; color:#1f2a44; display:flex; justify-content:space-between; align-items:center; }
+  .perm-page { padding:8px 12px 10px 18px; border-top:1px solid #f1f3f7; }
+  .perm-page .pt { font-size:12.5px; font-weight:600; color:#334155; margin-bottom:6px; }
+  .perm-btns { display:flex; flex-wrap:wrap; gap:6px 16px; }
+  .perm-btns label { font-size:12.5px; color:#475467; display:inline-flex; align-items:center; gap:5px; }
+  .perm-btns code { font-size:11px; color:#8a94a6; }
+
+  /* 通知模板变量与预览 */
+  .var-chip { display:inline-block; padding:3px 9px; margin:0 5px 6px 0; font-size:12px; border:1px solid #cfd8e6; border-radius:12px; cursor:pointer; background:#f8fafc; color:#334155; }
+  .var-chip:hover { border-color:#2563eb; color:#2563eb; }
+  .tpl-body { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.7; }
+  .tpl-prev { background:#f8fafc; border:1px dashed #cfd8e6; border-radius:8px; padding:12px 14px; font-size:12.5px; white-space:pre-wrap; line-height:1.7; color:#334155; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 登录页 ==================== -->
+<div id="screen-login">
+  <div class="login-brand">
+    <div class="lg">BYF·聚途<em>比亚夫运营平台 · JuTu Platform</em></div>
+    <div class="slogan">聚货成途 · 信达万里<small>Gather the Cargo, Go the Distance.</small></div>
+    <div class="en">深圳市比亚夫技术有限公司 · 半挂车外贸运营平台</div>
+  </div>
+  <div class="login-panel">
+    <div class="login-box">
+      <div class="login-tabs">
+        <div class="active" onclick="switchLoginTab(0)">普通用户登录</div>
+        <div onclick="switchLoginTab(1)">管理员登录</div>
+      </div>
+
+      <div id="login-user">
+        <h2>普通用户登录</h2>
+        <div class="tip">供应商 / 内部员工使用公司下发的账号登录</div>
+        <div class="fld"><label>登录账号</label><input placeholder="请输入账号" value="demo"></div>
+        <div class="fld"><label>登录密码</label><input type="password" placeholder="请输入密码" value="123456"></div>
+        <div class="demo-account">
+          <span onclick="pickRole('supplier')">供应商账号</span>
+          <span onclick="pickRole('inspector')">质检员</span>
+          <span onclick="pickRole('sales')">销售</span>
+          <span onclick="pickRole('purchaser')">采购员</span>
+          <span onclick="pickRole('quoter')">报价员</span>
+          <span onclick="pickRole('boss')">老板</span>
+        </div>
+        <div class="login-note">原型演示：点击上方角色即模拟该账号登录，登录后可在顶部切换角色查看不同界面。</div>
+        <button class="login-btn" onclick="doLogin()">登 录</button>
+      </div>
+
+      <div id="login-admin" class="hidden">
+        <h2>管理员登录</h2>
+        <div class="tip">系统管理员 / 老板使用管理入口登录</div>
+        <div class="fld"><label>管理员账号</label><input placeholder="请输入管理员账号" value="admin"></div>
+        <div class="fld"><label>登录密码</label><input type="password" placeholder="请输入密码" value="********"></div>
+        <div class="login-note">管理员登录仅需账号 + 密码，<b>不启用短信验证码</b>。登录后进入「管理后台」，可管理用户、质检资料字段、角色权限与通知配置。</div>
+        <button class="login-btn" onclick="doLoginAdmin()">进入管理后台</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 主框架 ==================== -->
+<div id="screen-app" class="hidden">
+  <div class="topbar">
+    <div class="logo">BYF·聚途<em>聚货成途 · 信达万里</em></div>
+    <div class="who">
+      <div class="bell" onclick="go('msg-center')" title="消息中心：每条通知都有一份站内信">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span class="bell-num" id="bell-num">5</span>
+      </div>
+      <span>当前身份：<b id="cur-role-name" style="color:#fff;">供应商</b></span>
+      <select id="role-select" onchange="switchRole(this.value)">
+        <option value="supplier">供应商</option>
+        <option value="inspector">质检员</option>
+        <option value="sales">销售</option>
+        <option value="purchaser">采购员</option>
+        <option value="quoter">报价员</option>
+        <option value="boss">老板</option>
+        <option value="admin">管理员</option>
+      </select>
+      <span class="logout" onclick="logout()">退出登录</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="main">
+
+      <!-- ========== 质检工作台 · 供应商：我的质检资料 ========== -->
+      <div class="page" id="page-qc-mine">
+        <div class="page-title">我的质检资料</div>
+        <div class="page-sub">以「合同号」为单据唯一标识；<b>一个合同可含多个产品</b>，每个产品按自己的字段要求填写并上传附件</div>
+        <div class="stat-cards">
+          <div class="stat"><div class="num">18</div><div class="lbl">资料总数</div></div>
+          <div class="stat"><div class="num">3</div><div class="lbl" style="color:#d97706;">已提交待审核</div></div>
+          <div class="stat"><div class="num">1</div><div class="lbl" style="color:#7b8794;">已撤回 / 草稿</div></div>
+          <div class="stat"><div class="num">1</div><div class="lbl" style="color:#dc2626;">审核退回</div></div>
+        </div>
+        <div class="toolbar">
+          <input placeholder="搜索合同号 / 产品型号">
+          <select><option>全部状态</option><option>草稿</option><option>已提交待审核</option><option>审核通过</option><option>审核退回</option><option>已撤回</option></select>
+          <div class="right"><button class="btn" onclick="openModal('m-qc-upload')">＋ 上传质检资料</button></div>
+        </div>
+        <table>
+          <tr><th>合同号</th><th>产品（数量）</th><th>附件</th><th>提交人</th><th>更新时间</th><th>状态</th><th style="width:250px;">操作</th></tr>
+          <tr>
+            <td><b>BYF-2026-1103</b></td><td>2 个：凸轮轴、蹄铁</td>
+            <td><span class="attach">3 个附件</span></td><td>李学斌</td><td>2026-11-11 09:20</td>
+            <td><span class="badge b-blue">已提交待审核</span></td>
+            <td>
+              <button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button>
+              <button class="btn sm gray">撤回</button>
+              <button class="btn sm gray" title="已提交状态不可编辑">编辑</button>
+            </td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1105</b></td><td>1 个：12T 车轴</td>
+            <td><span class="attach">2 个附件</span></td><td>李学斌</td><td>2026-11-10 16:40</td>
+            <td><span class="badge b-green">审核通过</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button> <button class="btn sm gray" title="已通过不可再操作">编辑</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1110</b></td><td>1 个：悬挂总成</td>
+            <td><span class="attach">1 个附件</span></td><td>李学斌</td><td>2026-11-10 11:05</td>
+            <td><span class="badge b-red">审核退回</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button> <button class="btn sm" onclick="openModal('m-qc-upload')">编辑并重新提交</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1112</b></td><td>1 个：蹄铁</td>
+            <td><span class="attach">0 个附件</span></td><td>李学斌</td><td>2026-11-11 14:02</td>
+            <td><span class="badge b-gray">草稿</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-upload')">编辑</button> <button class="btn sm green">提交</button> <button class="btn sm red">删除</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1108</b></td><td>2 个：凸轮轴、蹄铁</td>
+            <td><span class="attach">2 个附件</span></td><td>李学斌</td><td>2026-11-09 10:12</td>
+            <td><span class="badge b-purple">已撤回</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-upload')">编辑</button> <button class="btn sm green">重新提交</button> <button class="btn sm red">删除</button></td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          状态规则：草稿 / 已撤回 可编辑、删除、提交；已提交待审核 只能撤回或查看；审核通过 与 审核退回 结果入库，退回后可编辑重新提交。<br>
+          合同号是<b>单据级</b>唯一标识：新建时填一次合同号，再逐个添加产品；同一合同下不同产品各填各的字段、各传各的附件，整体一起提交审核。
+        </div>
+      </div>
+
+      <!-- ========== 质检工作台 · 质检员：审核队列 ========== -->
+      <div class="page" id="page-qc-review">
+        <div class="page-title">质检任务池</div>
+        <div class="page-sub">待审资料进入公共池，质检员领取后由本人处理，同角色其他人不可处理；可退回公共池</div>
+        <div class="stat-cards">
+          <div class="stat"><div class="num">4</div><div class="lbl" style="color:#d97706;">公共池待领取</div></div>
+          <div class="stat"><div class="num">2</div><div class="lbl" style="color:#2563eb;">我的任务（待处理）</div></div>
+          <div class="stat"><div class="num">3</div><div class="lbl" style="color:#6d28d9;">他人处理中</div></div>
+          <div class="stat"><div class="num">12</div><div class="lbl" style="color:#16a34a;">今日已审</div></div>
+        </div>
+        <div class="toolbar">
+          <input placeholder="搜索合同号 / 供应商">
+          <select id="qc-scope"><option>全部任务</option><option>公共池</option><option>我的任务</option><option>他人处理中</option><option>已审核</option></select>
+          <div class="right"><span style="color:#8a94a6;font-size:12px;line-height:32px;">当前登录：王芳（质检员）</span></div>
+        </div>
+        <table>
+          <tr><th>合同号</th><th>供应商</th><th>产品（数量）</th><th>附件</th><th>提交时间</th><th>领取状态</th><th>领取人</th><th style="width:230px;">操作</th></tr>
+          <tr>
+            <td><b>BYF-2026-1103</b></td><td>山东梁山挂车配件厂</td><td>2 个：凸轮轴、蹄铁</td><td><span class="attach">3 个附件</span></td><td>2026-11-11 09:20</td>
+            <td><span class="badge b-orange">公共池（待领取）</span></td><td>—</td>
+            <td><button class="btn sm" onclick="alert('原型演示：领取成功，该任务锁定到你名下，同角色其他人变为只读')">领取任务</button> <button class="btn sm plain" onclick="go('qc-detail')">查看</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1106</b></td><td>兴华钢铁贸易</td><td>1 个：纵梁型材</td><td><span class="attach">1 个附件</span></td><td>2026-11-11 08:55</td>
+            <td><span class="badge b-blue">我已领取 · 处理中</span></td><td>王芳（我）</td>
+            <td><button class="btn sm" onclick="go('qc-detail')">继续审核</button> <button class="btn sm gray" onclick="alert('原型演示：任务已退回公共池，其他人可重新领取')">退回公共池</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1109</b></td><td>正阳车轴制造</td><td>1 个：12T 车轴</td><td><span class="attach">2 个附件</span></td><td>2026-11-10 17:30</td>
+            <td><span class="badge b-purple">他人处理中</span></td><td>赵敏</td>
+            <td><button class="btn sm plain" onclick="go('qc-detail')">只读查看</button> <span style="color:#98a2b3;font-size:12px;">不可处理</span></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1112</b></td><td>山东梁山挂车配件厂</td><td>1 个：蹄铁</td><td><span class="attach">2 个附件</span></td><td>2026-11-11 10:40</td>
+            <td><span class="badge b-green">已审核</span></td><td>王芳（我）</td>
+            <td><button class="btn sm plain" onclick="go('qc-detail')">查看</button></td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          领取规则：① 供应商提交后任务进入<b>公共池</b>，质检员点「领取任务」即锁定到本人名下；② 领取后<b>同角色其他人只能只读查看</b>，无法提交结论；③ 领取人可「退回公共池」释放任务；④ 领取后超时未处理（默认 4 小时，后台可配）<b>自动退回公共池</b>，避免任务被占死；⑤ 领取、退回、提交均记录操作日志。
+        </div>
+      </div>
+
+      <!-- ========== 质检工作台 · 质检员：审核详情 ========== -->
+      <div class="page" id="page-qc-detail">
+        <div class="page-title">资料审核 · BYF-2026-1103</div>
+        <div class="page-sub">山东梁山挂车配件厂 · 2 个产品（凸轮轴、蹄铁）· 提交人李学斌 · 2026-11-11 09:20</div>
+        <div class="split">
+          <div>
+            <div class="card">
+              <h3>附件预览</h3>
+              <div class="preview">📄 焊缝探伤报告.pdf · 第 1/8 页<div style="font-size:12px;">（支持缩放、翻页、下载）</div></div>
+              <div class="file-row" style="margin-top:12px;"><div class="fi">PDF</div><div>焊缝探伤报告.pdf<span style="color:#98a2b3;font-size:12px;"> · 4.2MB</span></div></div>
+              <div class="file-row"><div class="fi">JPG</div><div>现场照片-车架.jpg<span style="color:#98a2b3;font-size:12px;"> · 1.8MB</span></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h3>产品 1 · 凸轮轴 · 1600mm <span class="badge b-gray">CP-001-L16</span> <span class="badge b-purple">批次 1</span></h3>
+              <div class="kv">
+                <div class="k">合同号</div><div><b>BYF-2026-1103</b>（单据级唯一）</div>
+                <div class="k">产品编码</div><div>CP-001-L16（自动带出）</div>
+                <div class="k">批次号</div><div>1</div>
+                <div class="k">材质牌号</div><div>20CrMnTi</div>
+                <div class="k">热处理硬度</div><div>58-62 HRC</div>
+                <div class="k">探伤报告编号</div><div>TS-2026-1108-017</div>
+                <div class="k">出具日期</div><div>2026-11-08</div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>产品 2 · 蹄铁 · 加宽 220mm <span class="badge b-gray">PT-002-W220</span> <span class="badge b-purple">批次 1</span></h3>
+              <div class="kv">
+                <div class="k">合同号</div><div><b>BYF-2026-1103</b>（同上，不重复校验）</div>
+                <div class="k">产品编码</div><div>PT-002-W220（自动带出）</div>
+                <div class="k">批次号</div><div>1</div>
+                <div class="k">尺寸公差</div><div>±0.8mm <span class="badge b-red">超差</span></div>
+                <div class="k">摩擦系数</div><div>0.38</div>
+                <div class="k">台架试验报告号</div><div>PT-2026-1107-003</div>
+                <div class="k">出具日期</div><div>2026-11-07</div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>产品级审核结论</h3>
+              <div class="note blue" style="margin-bottom:12px;">一个合同含多个产品时，结论<b>按产品逐个给</b>：全部通过则整单通过；任一产品退回则整单退回，但供应商<b>只需修改被退回的那个产品</b>，不用整单重填。</div>
+
+              <div style="border:1px solid #cde8d5;background:#f7fdf9;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <b style="font-size:13px;">产品 1 · 凸轮轴 · 1600mm <span class="badge b-gray">CP-001-L16</span> <span class="badge b-purple">批次 1</span> <span class="badge b-green">通过</span></b>
+                  <select><option>通过</option><option>退回</option></select>
+                </div>
+                <div class="check-item" style="margin-top:6px;"><input type="checkbox" checked> 硬度值与报告一致</div>
+                <div class="check-item"><input type="checkbox" checked> 探伤报告签章完整</div>
+              </div>
+
+              <div style="border:1px solid #f3c6c6;background:#fef6f6;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <b style="font-size:13px;">产品 2 · 蹄铁 · 加宽 220mm <span class="badge b-gray">PT-002-W220</span> <span class="badge b-purple">批次 1</span> <span class="badge b-red">退回</span></b>
+                  <select><option>退回</option><option>通过</option></select>
+                </div>
+                <div class="form-row" style="margin-top:8px;"><label>退回原因</label><div class="ctl"><select><option>尺寸公差超差</option><option>检测报告缺失</option><option>签章不完整</option><option>其他（自定义）</option></select></div></div>
+                <div class="form-row"><label>补充说明</label><div class="ctl"><textarea rows="2" placeholder="将随退回原因推送给供应商">±0.8mm 超出 ±0.5mm 要求，请重新出具检测报告</textarea></div></div>
+              </div>
+
+              <div class="modal-foot">
+                <button class="btn gray">暂存</button>
+                <button class="btn green" onclick="alert('原型演示：凸轮轴通过、蹄铁退回；整单状态为「部分退回」，供应商只需重提蹄铁')">提交审核结果</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 询价工作台 · 销售 ========== -->
+      <div class="page" id="page-inq-sales">
+        <div class="page-title">我的询价单</div>
+        <div class="page-sub">填写<b>询价单号 + 询价单名称</b>并上传附件；名称默认带入附件文件名，提交人自动带出当前账号英文名</div>
+        <div class="toolbar">
+          <input placeholder="搜索单号 / 名称（支持中文）">
+          <select><option>全部状态</option><option>待采购处理</option><option>采购已处理</option><option>已报价</option><option>已撤回</option></select>
+          <div class="right"><button class="btn" onclick="openModal('m-inq-new')">＋ 新建询价单</button></div>
+        </div>
+        <table>
+          <tr><th>询价单号</th><th>询价单名称</th><th>提交人</th><th>提交时间</th><th>备注</th><th>询价附件</th><th>状态</th><th style="width:200px;">操作</th></tr>
+          <tr><td><b>2026-11-11 澳洲客户-13米仓栏</b></td><td>客户询价单-20261111</td><td>Eric Chen</td><td>2026-11-11 10:02</td><td>13米仓栏 ×5 台，客户要求 12/20 前到港</td><td><span class="attach">询价单.pdf</span></td><td><span class="badge b-orange">待采购处理</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm gray">撤回</button></td></tr>
+          <tr><td><b>XJ-2026-1110-05</b></td><td>12.5米栏板-第二批</td><td>Eric Chen</td><td>2026-11-10 15:40</td><td>12.5米栏板 ×2 台</td><td><span class="attach">询价单.pdf</span></td><td><span class="badge b-blue">采购已处理</span></td><td><button class="btn sm plain">查看</button></td></tr>
+          <tr><td><b>悬挂总成-中东客户-40套</b></td><td>悬挂询价-中东-40套</td><td>Eric Chen</td><td>2026-11-09 09:12</td><td>悬挂总成 ×40 套</td><td><span class="attach">询价单.pdf</span></td><td><span class="badge b-green">已报价</span></td><td><button class="btn sm plain">查看</button></td></tr>
+          <tr><td><b>XJ-2026-1108-07</b></td><td>栏板锁具-200套</td><td>Eric Chen</td><td>2026-11-08 16:20</td><td>（原单信息有误）</td><td><span class="attach">询价单.pdf</span></td><td><span class="badge b-purple">已撤回</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm">重新提交</button></td></tr>
+        </table>
+        <div class="note" style="margin-top:14px;">销售只看询价单状态与附件，<b>看不到成本与报价数据</b>；报价最终结果由报价员上传的报价附件承载。单号允许中英文、数字、<code>-</code>、<code>_</code>，不强制英文字母开头。</div>
+      </div>
+
+      <!-- ========== 询价工作台 · 采购员 ========== -->
+      <div class="page" id="page-inq-purchase">
+        <div class="page-title">询价任务池</div>
+        <div class="page-sub">可见销售上传的全部询价单；领取后归本人处理，同角色其他人不可处理，可退回公共池</div>
+        <div class="stat-cards">
+          <div class="stat"><div class="num">4</div><div class="lbl" style="color:#d97706;">公共池待领取</div></div>
+          <div class="stat"><div class="num">2</div><div class="lbl" style="color:#2563eb;">我的任务（处理中）</div></div>
+          <div class="stat"><div class="num">3</div><div class="lbl" style="color:#6d28d9;">他人处理中</div></div>
+          <div class="stat"><div class="num">5</div><div class="lbl" style="color:#16a34a;">已处理待报价</div></div>
+        </div>
+        <div class="toolbar">
+          <input placeholder="搜索单号 / 名称 / 提交人（支持中文）">
+          <select><option>全部任务</option><option>公共池</option><option>我的任务</option><option>他人处理中</option><option>已报价</option></select>
+          <div class="right"><span style="color:#8a94a6;font-size:12px;line-height:32px;">当前登录：刘昊（采购员）· 共 14 单</span></div>
+        </div>
+        <table>
+          <tr><th>询价单号</th><th>询价单名称</th><th>提交人</th><th>提交时间</th><th>询价附件</th><th>处理附件</th><th>领取状态</th><th>领取人</th><th style="width:250px;">操作</th></tr>
+          <tr>
+            <td><b>2026-11-11 澳洲客户-13米仓栏</b></td><td>客户询价单-20261111</td><td>Eric Chen</td><td>2026-11-11 10:02</td><td><span class="attach">询价单.pdf</span></td><td>—</td>
+            <td><span class="badge b-orange">公共池（待领取）</span></td><td>—</td>
+            <td><button class="btn sm" onclick="alert('原型演示：领取成功，任务锁定到刘昊名下，其他采购员只读')">领取任务</button> <button class="btn sm plain">查看</button></td>
+          </tr>
+          <tr>
+            <td><b>XJ-2026-1110-05</b></td><td>12.5米栏板-第二批</td><td>Eric Chen</td><td>2026-11-10 15:40</td><td><span class="attach">询价单.pdf</span></td><td><span class="attach">成本核算表 v2 · 草稿</span></td>
+            <td><span class="badge b-blue">我已领取 · 处理中</span></td><td>刘昊（我）</td>
+            <td><button class="btn sm" onclick="openModal('m-inq-handle')">继续处理</button> <button class="btn sm plain" onclick="openVersions('cost')">历史版本</button> <button class="btn sm gray" onclick="alert('原型演示：任务退回公共池，已上传的处理附件保留为草稿，其他人可领取')">退回</button></td>
+          </tr>
+          <tr>
+            <td><b>悬挂总成-中东客户-40套</b></td><td>悬挂询价-中东-40套</td><td>Eric Chen</td><td>2026-11-09 09:12</td><td><span class="attach">询价单.pdf</span></td><td><span class="attach">成本核算表 v3 · 当前</span></td>
+            <td><span class="badge b-green">已处理待报价</span></td><td>刘昊（我）</td>
+            <td><button class="btn sm plain" onclick="openVersions('cost')">历史版本</button> <button class="btn sm plain">查看</button> <button class="btn sm gray" onclick="alert('原型演示：撤回后状态回到处理中，已提交的 v3 保留在版本历史里')">撤回</button></td>
+          </tr>
+          <tr>
+            <td><b>XJ-2026-1111-05</b></td><td>栏板锁具-200套</td><td>Lily Wang</td><td>2026-11-11 11:20</td><td><span class="attach">询价单.pdf</span></td><td>—</td>
+            <td><span class="badge b-purple">他人处理中</span></td><td>陈静</td>
+            <td><button class="btn sm plain">只读查看</button> <span style="color:#98a2b3;font-size:12px;">不可处理</span></td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          领取规则：① 销售提交后进入<b>公共池</b>，任一采购员可「领取任务」；② 领取后<b>其他采购员只读</b>，避免两人重复询价、重复报成本；③ 领取人可「退回公共池」（已上传的处理附件保留为草稿，不丢失）；④ 超时未处理（默认 8 小时，后台可配）<b>自动退回公共池</b>；⑤ 处理附件提交后仍可「撤回处理」，回退到处理中状态。<br>
+          版本规则：供应商重新报价、采购重新核算都会产生新版本，<b>每次提交生成 vN+1，上一版自动转历史</b>；页面显示当前有效版本，历史版本可查、可下载，不可覆盖。
+        </div>
+      </div>
+
+      <!-- ========== 询价工作台 · 报价员 ========== -->
+      <div class="page" id="page-inq-quote">
+        <div class="page-title">报价管理</div>
+        <div class="page-sub">录入报价以附件上传方式完成；页面仅用于查看各询价单状态与上传报价附件</div>
+        <div class="toolbar">
+          <input placeholder="搜索单号 / 名称 / 提交人（支持中文）">
+          <select><option>全部状态</option><option>待报价</option><option>已报价</option></select>
+        </div>
+        <table>
+          <tr><th>询价单号</th><th>询价单名称</th><th>提交人</th><th>提交时间</th><th>询价附件</th><th>处理附件</th><th>报价附件</th><th>状态</th><th style="width:200px;">操作</th></tr>
+          <tr><td><b>XJ-2026-1110-05</b></td><td>12.5米栏板-第二批</td><td>Eric Chen</td><td>2026-11-10 15:40</td><td><span class="attach">询价单.pdf</span></td><td><span class="attach">成本核算表.xlsx</span></td><td><span style="color:#98a2b3;">—</span></td><td><span class="badge b-orange">待报价</span></td><td><button class="btn sm" onclick="openModal('m-quote-upload')">上传报价</button></td></tr>
+          <tr><td><b>2026-11-11 澳洲客户-13米仓栏</b></td><td>客户询价单-20261111</td><td>Eric Chen</td><td>2026-11-11 10:02</td><td><span class="attach">询价单.pdf</span></td><td><span style="color:#98a2b3;">—</span></td><td><span style="color:#98a2b3;">—</span></td><td><span class="badge b-gray">采购未处理</span></td><td><button class="btn sm plain">查看</button></td></tr>
+          <tr><td><b>悬挂总成-中东客户-40套</b></td><td>悬挂询价-中东-40套</td><td>Eric Chen</td><td>2026-11-09 09:12</td><td><span class="attach">询价单.pdf</span></td><td><span class="attach">成本核算表 v3</span></td><td><span class="attach">对外报价单 v2 · 当前</span></td><td><span class="badge b-green">已报价</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm plain" onclick="openVersions('quote')">历史版本</button> <button class="btn sm gray">撤回</button></td></tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          报价支持<b>提交 / 撤回</b>：上传报价附件并提交后状态变为「已报价」，销售收到通知；撤回后可重新上传。<br>
+          报价也会多次发生（老板改价、客户还价、汇率变动）：<b>每次提交生成 vN+1</b>，历史版本完整留存，销售始终只看到"当前有效版本"，不会拿到旧价。
+        </div>
+      </div>
+
+      <!-- ========== 询价工作台 · 老板总览 ========== -->
+      <div class="page" id="page-inq-all">
+        <div class="page-title">询价总览（老板视角）</div>
+        <div class="page-sub">全部询价单、全流程附件与状态，可查看所有文件并进行干预</div>
+        <div class="stat-cards">
+          <div class="stat"><div class="num">14</div><div class="lbl">询价单总数</div></div>
+          <div class="stat"><div class="num">4</div><div class="lbl" style="color:#d97706;">待采购处理</div></div>
+          <div class="stat"><div class="num">3</div><div class="lbl" style="color:#2563eb;">待报价</div></div>
+          <div class="stat"><div class="num">7</div><div class="lbl" style="color:#16a34a;">已报价</div></div>
+        </div>
+        <div class="toolbar">
+          <input placeholder="搜索单号 / 名称 / 提交人（支持中文）">
+          <select><option>全部状态</option><option>待采购处理</option><option>待报价</option><option>已报价</option><option>已撤回</option></select>
+          <div class="right"><button class="btn plain">导出 Excel</button></div>
+        </div>
+        <table>
+          <tr><th>询价单号</th><th>询价单名称</th><th>提交人</th><th>提交时间</th><th>询价附件</th><th>处理附件（版本）</th><th>报价附件（版本）</th><th>状态</th><th style="width:200px;">操作</th></tr>
+          <tr><td><b>2026-11-11 澳洲客户-13米仓栏</b></td><td>客户询价单-20261111</td><td>Eric Chen</td><td>2026-11-11 10:02</td><td><span class="attach">询价单.pdf</span></td><td>—</td><td>—</td><td><span class="badge b-orange">待采购处理</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm gray">催办</button></td></tr>
+          <tr><td><b>XJ-2026-1110-05</b></td><td>12.5米栏板-第二批</td><td>Eric Chen</td><td>2026-11-10 15:40</td><td><span class="attach">询价单.pdf</span></td><td><span class="attach">成本核算表 v3</span></td><td>—</td><td><span class="badge b-orange">待报价</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm plain" onclick="openVersions('cost')">版本</button> <button class="btn sm gray">催办</button></td></tr>
+          <tr><td><b>悬挂总成-中东客户-40套</b></td><td>悬挂询价-中东-40套</td><td>Eric Chen</td><td>2026-11-09 09:12</td><td><span class="attach">询价单.pdf</span></td><td><span class="attach">成本核算表 v3</span></td><td><span class="attach">对外报价单 v2</span></td><td><span class="badge b-green">已报价</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm plain" onclick="openVersions('quote')">版本</button></td></tr>
+        </table>
+      </div>
+
+      <!-- ========== 供应商工作台 ========== -->
+      <div class="page" id="page-sup-list">
+        <div class="page-title">供应商档案</div>
+        <div class="page-sub">供应商基础信息、供货物料、关联合同与质检资料合规情况</div>
+        <div class="toolbar">
+          <input placeholder="搜索供应商名称 / 联系人">
+          <select><option>全部状态</option><option>合作中</option><option>已冻结</option></select>
+          <div class="right"><button class="btn">＋ 新增供应商</button> <button class="btn plain">导出</button></div>
+        </div>
+        <table>
+          <tr><th>供应商名称</th><th>联系人</th><th>联系电话</th><th>供货物料</th><th>关联合同数</th><th>质检资料合格率</th><th>账号状态</th><th style="width:200px;">操作</th></tr>
+          <tr><td>山东梁山挂车配件厂</td><td>李学斌</td><td>138****2266</td><td>车架 / 悬挂总成</td><td>6</td><td><span class="badge b-green">96%</span></td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">查看档案</button> <button class="btn sm plain" onclick="go('sup-qc')">质检记录</button></td></tr>
+          <tr><td>兴华钢铁贸易</td><td>张伟</td><td>139****8312</td><td>纵梁型材 / 板材</td><td>4</td><td><span class="badge b-orange">82%</span></td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">查看档案</button> <button class="btn sm plain" onclick="go('sup-qc')">质检记录</button></td></tr>
+          <tr><td>正阳车轴制造</td><td>马国庆</td><td>137****0915</td><td>车轴 / 桥架总成</td><td>3</td><td><span class="badge b-red">64%</span></td><td><span class="badge b-red">已冻结</span></td><td><button class="btn sm plain">查看档案</button> <button class="btn sm plain" onclick="go('sup-qc')">质检记录</button></td></tr>
+        </table>
+      </div>
+
+      <!-- ========== 供应商工作台 · 质检记录（老板视角，按合同号聚合） ========== -->
+      <div class="page" id="page-sup-qc">
+        <div class="page-title">质检记录 · 山东梁山挂车配件厂</div>
+        <div class="page-sub"><b>以合同号为唯一标识聚合</b>：一个合同下可能对应多个产品，每个产品各自的字段、附件与审核结论都挂在同一合同下</div>
+        <div class="stat-cards">
+          <div class="stat"><div class="num">6</div><div class="lbl">关联合同</div></div>
+          <div class="stat"><div class="num">11</div><div class="lbl">产品条目</div></div>
+          <div class="stat"><div class="num">7</div><div class="lbl" style="color:#16a34a;">产品通过</div></div>
+          <div class="stat"><div class="num">2</div><div class="lbl" style="color:#dc2626;">产品退回</div></div>
+        </div>
+        <div class="toolbar">
+          <input placeholder="搜索合同号 / 产品">
+          <select><option>全部状态</option><option>全部通过</option><option>部分退回</option><option>待审核</option></select>
+          <div class="right"><button class="btn plain">导出 Excel</button></div>
+        </div>
+        <table>
+          <tr><th style="width:190px;">合同号</th><th>产品明细（逐产品结论）</th><th style="width:100px;">附件</th><th style="width:140px;">提交时间</th><th style="width:110px;">整单状态</th><th style="width:140px;">操作</th></tr>
+          <tr>
+            <td><b>BYF-2026-1103</b><br><span class="badge b-blue">2 个产品</span></td>
+            <td>
+              <div style="padding:3px 0;font-size:12.5px;">凸轮轴 · CP-001-L16 <span class="badge b-purple">批次 1</span> <span class="badge b-green">通过</span> <span style="color:#98a2b3;">2026-11-11</span></div>
+              <div style="padding:3px 0;font-size:12.5px;">蹄铁 · PT-002-W220 <span class="badge b-purple">批次 1</span> <span class="badge b-red">退回</span> <span style="color:#98a2b3;">尺寸公差超差</span></div>
+              <div style="padding:3px 0;font-size:12.5px;">蹄铁 · PT-002-W220 <span class="badge b-purple">批次 2</span> <span class="badge b-blue">待审核</span> <span style="color:#98a2b3;">第 2 批到货，报告重传中</span></div>
+            </td>
+            <td><span class="attach">4 个附件</span></td><td>2026-11-11 09:20</td>
+            <td><span class="badge b-orange">部分退回</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button> <button class="btn sm plain">下载</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1105</b><br><span class="badge b-blue">1 个产品</span></td>
+            <td><div style="padding:3px 0;font-size:12.5px;">12T 车轴 · AX-012-D <span class="badge b-green">通过</span> <span style="color:#98a2b3;">2026-11-10</span></div></td>
+            <td><span class="attach">2 个附件</span></td><td>2026-11-10 16:40</td>
+            <td><span class="badge b-green">全部通过</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button> <button class="btn sm plain">下载</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1110</b><br><span class="badge b-blue">1 个产品</span></td>
+            <td><div style="padding:3px 0;font-size:12.5px;">悬挂总成 · SP-020-3A <span class="badge b-red">退回</span> <span style="color:#98a2b3;">检测报告缺失</span></div></td>
+            <td><span class="attach">1 个附件</span></td><td>2026-11-10 11:05</td>
+            <td><span class="badge b-red">全部退回</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button> <button class="btn sm plain">下载</button></td>
+          </tr>
+          <tr>
+            <td><b>BYF-2026-1108</b><br><span class="badge b-blue">2 个产品</span></td>
+            <td>
+              <div style="padding:3px 0;font-size:12.5px;">凸轮轴 · CP-001-L16 <span class="badge b-purple">批次 1</span> <span class="badge b-green">通过</span></div>
+              <div style="padding:3px 0;font-size:12.5px;">凸轮轴 · CP-001-L16 <span class="badge b-purple">批次 2</span> <span class="badge b-green">通过</span></div>
+              <div style="padding:3px 0;font-size:12.5px;">蹄铁 · PT-002-W220 <span class="badge b-purple">批次 1</span> <span class="badge b-green">通过</span></div>
+            </td>
+            <td><span class="attach">2 个附件</span></td><td>2026-11-09 10:12</td>
+            <td><span class="badge b-green">全部通过</span></td>
+            <td><button class="btn sm plain" onclick="openModal('m-qc-view')">查看</button> <button class="btn sm plain">下载</button></td>
+          </tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          为什么按合同号聚合：供应商是<b>按合同交货</b>的，查记录时最自然的问法是"这份合同的质检过没过"，而不是"某个产品过没过"。合同号是单据唯一键，产品是单据下的明细行——一个合同两个产品、一个通过一个退回，状态就显示「部分退回」。
+          <br><b>分批交货</b>（业务已确认存在）：同一合同同一产品分多批到货时，每批各占一行（见 BYF-2026-1103 蹄铁批次 1 / 批次 2），各批次检测报告、审核结论、退回重提<b>完全独立</b>；批次号必填，不分批填 1。
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 用户管理 ========== -->
+      <div class="page" id="page-adm-user">
+        <div class="page-title">用户管理</div>
+        <div class="page-sub">供应商账号以<b>手机号作为登录账号</b>（全库唯一）；内部账号同样以手机号唯一，另需维护英文名</div>
+        <div class="toolbar">
+          <select id="user-tab" onchange="switchUserTab(this.value)"><option value="sup">供应商账号</option><option value="inner">内部账号</option></select>
+          <input placeholder="搜索手机号 / 企业 / 姓名">
+          <div class="right"><button class="btn plain" onclick="openModal('m-import-user')">批量导入</button><button class="btn" id="btn-add-sup" onclick="openModal('m-add-sup')">＋ 新建供应商账号</button><button class="btn hidden" id="btn-add-inner" onclick="openModal('m-add-inner')">＋ 新建内部账号</button></div>
+        </div>
+        <table id="tbl-sup">
+          <tr><th>登录账号（手机号）</th><th>企业名称</th><th>联系人</th><th>公众号绑定</th><th>状态</th><th>操作</th></tr>
+          <tr><td><b>138****2266</b> <span class="badge b-gray">手机号即账号</span></td><td>山东梁山挂车配件厂</td><td>李学斌</td><td><span class="badge b-green">已绑定</span></td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">重置密码</button> <button class="btn sm red">冻结</button></td></tr>
+          <tr><td><b>139****8312</b> <span class="badge b-gray">手机号即账号</span></td><td>兴华钢铁贸易</td><td>张伟</td><td><span class="badge b-gray">未绑定</span></td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">重置密码</button> <button class="btn sm red">冻结</button></td></tr>
+          <tr><td><b>137****0915</b> <span class="badge b-gray">手机号即账号</span></td><td>正阳车轴制造</td><td>马国庆</td><td><span class="badge b-green">已绑定</span></td><td><span class="badge b-red">已冻结</span></td><td><button class="btn sm green">解冻</button> <button class="btn sm plain">编辑</button></td></tr>
+        </table>
+        <table id="tbl-inner" class="hidden">
+          <tr><th>手机号（唯一）</th><th>姓名</th><th>英文名（询价单展示）</th><th>角色</th><th>部门</th><th>状态</th><th>操作</th></tr>
+          <tr><td>136****0042</td><td>陈晨</td><td><b>Eric Chen</b></td><td>销售</td><td>销售部</td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>136****0087</td><td>王静</td><td><b>Lily Wang</b></td><td>销售</td><td>销售部</td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>137****4410</td><td>刘昊</td><td><b>Leo Liu</b></td><td>采购员</td><td>运营部</td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>137****5521</td><td>周洁</td><td><b>Joy Zhou</b></td><td>报价员</td><td>运营部</td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>138****7734</td><td>王芳</td><td><b>Fang Wang</b></td><td>质检员</td><td>运营部</td><td><span class="badge b-green">正常</span></td><td><button class="btn sm plain">编辑</button></td></tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          手机号是用户唯一标识：新建账号时登录账号自动取手机号，不可另设；批量导入时按手机号判重，重复的行会逐条返回具体手机号，不会静默覆盖已有账号。
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 质检资料字段配置（按产品族，左列表右字段） ========== -->
+      <div class="page" id="page-adm-qcfield">
+        <div class="page-title">质检资料字段配置</div>
+        <div class="page-sub">字段<b>按产品族配置</b>，该族下所有配置共用；产品可能上百个，左侧列表支持搜索与「只看未配置」筛选</div>
+        <div class="note blue">
+          布局说明：<b>左侧产品族列表（可搜索 / 可筛选）＋ 右侧字段表</b>，避免上百个产品堆成下拉或一排 Tab。
+          产品族之间字段互相独立，可用「复制配置」把一套字段复制到多个族，再微调——新品类上线通常 2 分钟配完。
+        </div>
+        <div class="toolbar">
+          <div class="seg">
+            <span class="on" onclick="alert('原型演示：按产品族查看（当前）')">按产品族</span>
+            <span onclick="alert('原型演示：按配置编码查看，用于给某个配置单独覆盖字段')">按配置编码</span>
+          </div>
+          <div class="right">
+            <button class="btn plain" onclick="alert('原型演示：选择源产品族 → 勾选目标产品族 → 整套复制字段（含必填/类型/排序）')">复制配置到其他产品</button>
+            <button class="btn plain" onclick="alert('原型演示：导出全部产品族的字段配置为 Excel，便于离线评审')">导出字段清单</button>
+            <button class="btn" onclick="openModal('m-add-field')">＋ 新增字段</button>
+          </div>
+        </div>
+
+        <div class="picker">
+          <div class="picker-l">
+            <div class="pl-search"><input placeholder="搜索产品族 / 编码（支持中文）"></div>
+            <div class="pl-list">
+              <div class="pl-item on" onclick="switchQcFamily(this,'qf-cam')">
+                <div class="t"><span>凸轮轴</span><span class="badge b-green">7 项</span></div>
+                <div class="s">CP · 3 套配置 · 已配置</div>
+              </div>
+              <div class="pl-item" onclick="switchQcFamily(this,'qf-shoe')">
+                <div class="t"><span>蹄铁</span><span class="badge b-green">7 项</span></div>
+                <div class="s">PT · 2 套配置 · 已配置</div>
+              </div>
+              <div class="pl-item" onclick="switchQcFamily(this,'qf-axle')">
+                <div class="t"><span>12T 车轴</span><span class="badge b-green">8 项</span></div>
+                <div class="s">AX · 1 套配置 · 已配置</div>
+              </div>
+              <div class="pl-item" onclick="switchQcFamily(this,'qf-susp')">
+                <div class="t"><span>悬挂总成</span><span class="badge b-green">6 项</span></div>
+                <div class="s">SP · 1 套配置 · 已配置</div>
+              </div>
+              <div class="pl-item" onclick="switchQcFamily(this,'qf-brake')">
+                <div class="t"><span>制动气室</span><span class="badge b-red">未配置</span></div>
+                <div class="s">BS · 0 套配置 · 待配置</div>
+              </div>
+              <div class="pl-item" onclick="switchQcFamily(this,'qf-valve')">
+                <div class="t"><span>继动阀</span><span class="badge b-orange">部分</span></div>
+                <div class="s">RV · 2 套配置 · 4 项（缺附件项）</div>
+              </div>
+            </div>
+            <div class="pl-tools" style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:12px;color:#475467;display:flex;align-items:center;gap:6px;"><input type="checkbox"> 只看未配置 / 配置不全</label>
+              <span style="font-size:12px;color:#98a2b3;">共 128 个产品族 · 显示 6 个（虚拟滚动）</span>
+            </div>
+          </div>
+
+          <div class="picker-r">
+            <div id="qf-cam">
+              <div class="line-hd">凸轮轴 · CP <span class="badge b-green">启用</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">7 个字段 · 应用于该族 3 套配置</span></div>
+              <div class="note" style="margin-bottom:10px;font-size:12px;">字段分三组：<b>单据级</b>（合同号，所有产品共用、锁定）· <b>检测项</b>（该产品要验什么）· <b>通用</b>（日期、附件、备注）。</div>
+              <table>
+                <tr><th style="width:56px;">排序</th><th>字段名称</th><th style="width:110px;">字段类型</th><th style="width:80px;">必填</th><th style="width:80px;">唯一</th><th style="width:70px;">启用</th><th style="width:160px;">操作</th></tr>
+                <tr><td colspan="7" style="background:#f8fafc;font-size:12px;color:#64748b;font-weight:600;">单据级（所有产品共用）</td></tr>
+                <tr><td>1</td><td><b>合同号</b> <span class="badge b-purple">锁定</span></td><td>文本</td><td>是</td><td>是（锁定）</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">不可删除</span></td></tr>
+                <tr><td>2</td><td>产品配置编码 <span class="badge b-gray">自动</span></td><td>自动带出</td><td>—</td><td>—</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">选配置后自动填</span></td></tr>
+                <tr><td colspan="7" style="background:#f8fafc;font-size:12px;color:#64748b;font-weight:600;">检测项（该产品专有）</td></tr>
+                <tr><td>3</td><td>材质牌号</td><td>下拉选择</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>4</td><td>热处理硬度 HRC</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>5</td><td>探伤报告编号</td><td>文本</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td colspan="7" style="background:#f8fafc;font-size:12px;color:#64748b;font-weight:600;">通用</td></tr>
+                <tr><td>6</td><td>出具日期</td><td>日期</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>7</td><td>检测报告附件</td><td>文件上传</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button></td></tr>
+              </table>
+            </div>
+
+            <div id="qf-shoe" class="hidden">
+              <div class="line-hd">蹄铁 · PT <span class="badge b-green">启用</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">7 个字段 · 应用于 2 套配置</span></div>
+              <table>
+                <tr><th style="width:56px;">排序</th><th>字段名称</th><th style="width:110px;">字段类型</th><th style="width:80px;">必填</th><th style="width:80px;">唯一</th><th style="width:70px;">启用</th><th style="width:160px;">操作</th></tr>
+                <tr><td>1</td><td><b>合同号</b> <span class="badge b-purple">锁定</span></td><td>文本</td><td>是</td><td>是（锁定）</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">不可删除</span></td></tr>
+                <tr><td>2</td><td>产品配置编码</td><td>自动带出</td><td>—</td><td>—</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">自动</span></td></tr>
+                <tr><td>3</td><td>尺寸公差</td><td>文本</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>4</td><td>摩擦系数</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>5</td><td>台架试验报告号</td><td>文本</td><td>否</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>6</td><td>出具日期</td><td>日期</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>7</td><td>检测报告附件</td><td>文件上传</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button></td></tr>
+              </table>
+            </div>
+
+            <div id="qf-axle" class="hidden">
+              <div class="line-hd">12T 车轴 · AX <span class="badge b-green">启用</span></div>
+              <table>
+                <tr><th style="width:56px;">排序</th><th>字段名称</th><th style="width:110px;">字段类型</th><th style="width:80px;">必填</th><th style="width:80px;">唯一</th><th style="width:70px;">启用</th><th style="width:160px;">操作</th></tr>
+                <tr><td>1</td><td><b>合同号</b> <span class="badge b-purple">锁定</span></td><td>文本</td><td>是</td><td>是（锁定）</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">不可删除</span></td></tr>
+                <tr><td>2</td><td>产品配置编码</td><td>自动带出</td><td>—</td><td>—</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">自动</span></td></tr>
+                <tr><td>3</td><td>额定载荷</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>4</td><td>材质复验报告号</td><td>文本</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>5</td><td>硬度检测值</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>6</td><td>出具日期</td><td>日期</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>7</td><td>检测报告附件</td><td>文件上传</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button></td></tr>
+                <tr><td>8</td><td>台架试验报告号</td><td>文本</td><td>否</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+              </table>
+            </div>
+
+            <div id="qf-susp" class="hidden">
+              <div class="line-hd">悬挂总成 · SP <span class="badge b-gray">产品已停用</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">字段保留，历史合同可查</span></div>
+              <table>
+                <tr><th style="width:56px;">排序</th><th>字段名称</th><th style="width:110px;">字段类型</th><th style="width:80px;">必填</th><th style="width:80px;">唯一</th><th style="width:70px;">启用</th><th style="width:160px;">操作</th></tr>
+                <tr><td>1</td><td><b>合同号</b> <span class="badge b-purple">锁定</span></td><td>文本</td><td>是</td><td>是（锁定）</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">不可删除</span></td></tr>
+                <tr><td>2</td><td>产品配置编码</td><td>自动带出</td><td>—</td><td>—</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">自动</span></td></tr>
+                <tr><td>3</td><td>额定载重</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>4</td><td>板簧片数</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>5</td><td>出具日期</td><td>日期</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>6</td><td>检测报告附件</td><td>文件上传</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button></td></tr>
+              </table>
+            </div>
+
+            <div id="qf-brake" class="hidden">
+              <div class="line-hd">制动气室 <span class="badge b-red">未配置字段</span></div>
+              <div class="note" style="margin-top:8px;">该产品族还没有任何字段，供应商无法选择它上传资料。可以从其他产品复制一套再改，或从空白开始。</div>
+              <div style="margin-top:12px;display:flex;gap:8px;">
+                <button class="btn" onclick="alert('原型演示：选择源产品族（如 12T 车轴），整套复制 8 个字段')">从其他产品复制</button>
+                <button class="btn plain" onclick="openModal('m-add-field')">＋ 新增字段</button>
+              </div>
+            </div>
+
+            <div id="qf-valve" class="hidden">
+              <div class="line-hd">继动阀 · RV <span class="badge b-orange">配置不全</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">有 4 项，缺「检测报告附件」</span></div>
+              <div class="note" style="margin-top:8px;border-color:#f3c6c6;background:#fef6f6;color:#991b1b;">缺少附件字段时供应商上传的资料没有文件可看，审核无法进行——这里用红点标出来，避免漏配。</div>
+              <table style="margin-top:10px;">
+                <tr><th style="width:56px;">排序</th><th>字段名称</th><th style="width:110px;">字段类型</th><th style="width:80px;">必填</th><th style="width:80px;">唯一</th><th style="width:70px;">启用</th><th style="width:160px;">操作</th></tr>
+                <tr><td>1</td><td><b>合同号</b> <span class="badge b-purple">锁定</span></td><td>文本</td><td>是</td><td>是（锁定）</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">不可删除</span></td></tr>
+                <tr><td>2</td><td>产品配置编码</td><td>自动带出</td><td>—</td><td>—</td><td>启用</td><td><span style="color:#98a2b3;font-size:12px;">自动</span></td></tr>
+                <tr><td>3</td><td>密封性试验压力</td><td>数字</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>4</td><td>出具日期</td><td>日期</td><td>是</td><td>否</td><td>启用</td><td><button class="btn sm plain">编辑</button> <button class="btn sm gray">停用</button></td></tr>
+                <tr><td>—</td><td style="color:#dc2626;">检测报告附件 <span class="badge b-red">缺失</span></td><td>文件上传</td><td>是</td><td>否</td><td>—</td><td><button class="btn sm" onclick="openModal('m-add-field')">补上</button></td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 角色与按钮权限 ========== -->
+      <div class="page" id="page-adm-role">
+        <div class="page-title">角色与按钮权限</div>
+        <div class="page-sub">权限三级：<b>模块 → 页面 → 按钮</b>；内置角色不可删除，自定义角色可新增、可删除</div>
+        <div class="note blue">
+          为什么到按钮级：同一模块里各角色动作并不一样——采购员要「领取任务、提交处理」，报价员只能「上传报价」，销售连「查看成本附件」都不该有。
+          只控制到模块，等于让能进页面的人把所有按钮都点一遍。<b>前端隐藏按钮只是体验，后端必须按权限码校验</b>，否则等于没做。
+        </div>
+        <div class="picker">
+          <div class="picker-l">
+            <div class="pl-search"><input placeholder="搜索角色（支持中文）"></div>
+            <div class="pl-list" id="role-list"></div>
+            <div class="pl-tools">
+              <button class="btn plain" style="width:100%;" onclick="openModal('m-add-role')">＋ 新建角色</button>
+            </div>
+          </div>
+          <div class="picker-r">
+            <div id="role-hd" style="margin-bottom:12px;"></div>
+            <div id="perm-tree"></div>
+            <div class="modal-foot" style="justify-content:space-between;align-items:center;margin-top:16px;">
+              <span id="role-tip" style="font-size:12px;color:#98a2b3;"></span>
+              <span><button class="btn gray" onclick="resetRole()">重置</button><button class="btn" onclick="saveRole()">保存权限</button></span>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="margin-top:14px;">
+          <b>删除角色的连锁反应</b>：删除自定义角色时，系统会先列出该角色下的用户数；确认后在同一事务里解除「用户-角色」关联。
+          解除后若某人已无任何角色，账号状态置为「待分配角色」并<b>禁止登录</b>，需管理员重新分配后才能使用——不会出现"没角色却能进去"的漏洞。
+          内置角色（供应商/质检员/销售/采购员/报价员/老板/管理员）不可删除，但权限可按需调整（老板固定全权限）。
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 产品类型配置 ========== -->
+      <div class="page" id="page-adm-product">
+        <div class="page-title">产品类型与配置</div>
+        <div class="page-sub"><b>两级结构</b>：产品族（品类，如凸轮轴）→ 产品配置（唯一编码，含长度 / 规格 / 版本）。同一产品可有多套配置，每套配置一个编码</div>
+        <div class="note blue">
+          为什么分两级：<b>产品族</b>决定"质检要查什么"（字段模板挂在这里），<b>产品配置</b>决定"具体是哪一个"（长度、载重、材质组合不同，编码就不同）。
+          供应商上传时选的是<b>配置编码</b>，不是品类名——否则一个"凸轮轴"下面 12 种长度，质检记录无法区分。
+        </div>
+        <div class="toolbar">
+          <input placeholder="搜索产品族 / 配置编码（支持中文）">
+          <div class="right">
+            <button class="btn plain" onclick="alert('原型演示：下载模板（列：产品族、产品编码、配置名称、规格参数、单位、版本、备注）')">下载导入模板</button>
+            <button class="btn plain" onclick="openModal('m-import-product')">Excel 批量导入</button>
+            <button class="btn plain" onclick="alert('原型演示：新增产品族，只需填名称与编码前缀，随后在族下加配置')">＋ 新增产品族</button>
+            <button class="btn" onclick="openModal('m-add-product')">＋ 新增产品配置</button>
+          </div>
+        </div>
+
+        <div class="picker">
+          <div class="picker-l">
+            <div class="pl-search"><input placeholder="搜索产品族（支持中文）"></div>
+            <div class="pl-list" id="prod-family-list">
+              <div class="pl-item on" onclick="switchFamily(this,'fam-cam')">
+                <div class="t"><span>凸轮轴</span><span class="badge b-gray">CP</span></div>
+                <div class="s">3 套配置 · 字段 7 项</div>
+              </div>
+              <div class="pl-item" onclick="switchFamily(this,'fam-shoe')">
+                <div class="t"><span>蹄铁</span><span class="badge b-gray">PT</span></div>
+                <div class="s">2 套配置 · 字段 7 项</div>
+              </div>
+              <div class="pl-item" onclick="switchFamily(this,'fam-axle')">
+                <div class="t"><span>12T 车轴</span><span class="badge b-gray">AX</span></div>
+                <div class="s">1 套配置 · 字段 8 项</div>
+              </div>
+              <div class="pl-item" onclick="switchFamily(this,'fam-susp')">
+                <div class="t"><span>悬挂总成</span><span class="badge b-gray">SP</span></div>
+                <div class="s">1 套配置 · 字段 6 项</div>
+              </div>
+              <div class="pl-item" onclick="switchFamily(this,'fam-brake')">
+                <div class="t"><span>制动气室</span><span class="badge b-red">未配置字段</span></div>
+                <div class="s">0 套配置 · 待补字段</div>
+              </div>
+            </div>
+            <div class="pl-tools"><span style="font-size:12px;color:#98a2b3;">共 5 个产品族 / 7 套配置</span></div>
+          </div>
+
+          <div class="picker-r">
+            <div id="fam-cam">
+              <div class="line-hd">凸轮轴 · 编码前缀 CP <span class="badge b-green">启用</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">字段模板 7 项 · 该族下所有配置共用，可按配置覆盖</span></div>
+              <table>
+                <tr><th>配置编码</th><th>配置名称（规格）</th><th>关键规格</th><th style="width:70px;">版本</th><th style="width:80px;">关联合同</th><th style="width:80px;">状态</th><th style="width:180px;">操作</th></tr>
+                <tr><td><b>CP-001-L12</b></td><td>凸轮轴 · 1200mm</td><td>长 1200mm / 16T / 20CrMnTi</td><td><span class="badge b-purple">v3</span></td><td>6</td><td><span class="badge b-green">现行</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm plain">版本</button> <button class="btn sm plain" onclick="go('adm-qcfield')">字段</button></td></tr>
+                <tr><td><b>CP-001-L16</b></td><td>凸轮轴 · 1600mm</td><td>长 1600mm / 16T / 20CrMnTi</td><td><span class="badge b-purple">v2</span></td><td>3</td><td><span class="badge b-green">现行</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm plain">版本</button> <button class="btn sm plain" onclick="go('adm-qcfield')">字段</button></td></tr>
+                <tr><td><b>CP-001-L16-HD</b></td><td>凸轮轴 · 1600mm 重载</td><td>长 1600mm / 20T / 42CrMo 锻件</td><td><span class="badge b-purple">v1</span></td><td>1</td><td><span class="badge b-green">现行</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm plain">版本</button> <button class="btn sm plain" onclick="go('adm-qcfield')">字段</button></td></tr>
+                <tr><td><b>CP-001-L12</b> <span class="badge b-gray">旧版</span></td><td>凸轮轴 · 1200mm（2024 版）</td><td>长 1200mm / 16T / 45# 钢</td><td><span class="badge b-gray">v2</span></td><td>0</td><td><span class="badge b-gray">已停用</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm green">恢复启用</button></td></tr>
+              </table>
+              <div class="note" style="margin-top:12px;">
+                <b>编码规则</b>：前缀（品类）+ 流水 + 规格后缀，例如 <code>CP-001-L16-HD</code>。<b>同一配置的修改产生新版本</b>（v1→v2→v3），历史版本保留但不可再被新单据选用。
+                一个编码 = 一套确定的规格，供应商送货、质检、合同三处引用的是同一个编码，不会出现"都是凸轮轴但不知道是哪一根"。
+              </div>
+            </div>
+
+            <div id="fam-shoe" class="hidden">
+              <div class="line-hd">蹄铁 · 编码前缀 PT <span class="badge b-green">启用</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">字段模板 7 项</span></div>
+              <table>
+                <tr><th>配置编码</th><th>配置名称（规格）</th><th>关键规格</th><th style="width:70px;">版本</th><th style="width:80px;">关联合同</th><th style="width:80px;">状态</th><th style="width:180px;">操作</th></tr>
+                <tr><td><b>PT-002-W220</b></td><td>蹄铁 · 加宽 220mm</td><td>宽 220mm / 摩擦系数 0.38</td><td><span class="badge b-purple">v2</span></td><td>4</td><td><span class="badge b-green">现行</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm plain">版本</button> <button class="btn sm plain" onclick="go('adm-qcfield')">字段</button></td></tr>
+                <tr><td><b>PT-002-W180</b></td><td>蹄铁 · 标准 180mm</td><td>宽 180mm / 摩擦系数 0.36</td><td><span class="badge b-purple">v1</span></td><td>2</td><td><span class="badge b-green">现行</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm plain">版本</button> <button class="btn sm plain" onclick="go('adm-qcfield')">字段</button></td></tr>
+              </table>
+            </div>
+
+            <div id="fam-axle" class="hidden">
+              <div class="line-hd">12T 车轴 · 编码前缀 AX <span class="badge b-green">启用</span></div>
+              <table>
+                <tr><th>配置编码</th><th>配置名称（规格）</th><th>关键规格</th><th style="width:70px;">版本</th><th style="width:80px;">关联合同</th><th style="width:80px;">状态</th><th style="width:180px;">操作</th></tr>
+                <tr><td><b>AX-012-D</b></td><td>12T 鼓式车轴</td><td>载荷 12T / 鼓式 / 轨距 1840</td><td><span class="badge b-purple">v1</span></td><td>3</td><td><span class="badge b-green">现行</span></td><td><button class="btn sm plain">编辑</button> <button class="btn sm plain">版本</button> <button class="btn sm plain" onclick="go('adm-qcfield')">字段</button></td></tr>
+              </table>
+            </div>
+
+            <div id="fam-susp" class="hidden">
+              <div class="line-hd">悬挂总成 · 编码前缀 SP <span class="badge b-gray">停用</span> <span style="color:#8a94a6;font-size:12px;font-weight:400;">停用后历史合同不受影响，新单据不可选</span></div>
+              <table>
+                <tr><th>配置编码</th><th>配置名称（规格）</th><th>关键规格</th><th style="width:70px;">版本</th><th style="width:80px;">关联合同</th><th style="width:80px;">状态</th><th style="width:180px;">操作</th></tr>
+                <tr><td><b>SP-020-3A</b></td><td>三轴机械悬挂</td><td>3 轴 / 机械 / 载重 30T</td><td><span class="badge b-gray">v1</span></td><td>2</td><td><span class="badge b-gray">停用</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm green">启用</button></td></tr>
+              </table>
+            </div>
+
+            <div id="fam-brake" class="hidden">
+              <div class="line-hd">制动气室 <span class="badge b-red">未配置字段</span></div>
+              <div class="note" style="margin-top:8px;">
+                该产品族尚未配置质检字段，供应商上传时<b>无法选择</b>它。请先在「质检资料字段配置」里为它配字段，再新增配置。
+              </div>
+              <div style="margin-top:12px;"><button class="btn" onclick="go('adm-qcfield')">去配置字段</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:14px;">
+          导入查重规则：<b>配置编码</b>为唯一键（不是产品名）。同一文件内重复、或与库内已有编码重复，都会逐行返回提示（含行号与重复编码），<b>重复行跳过、其余照常导入</b>；编码不同但名称相同的，入库并提示「名称已存在，请确认是否重复建档」。
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 通知渠道配置 ========== -->
+      <div class="page" id="page-adm-channel">
+        <div class="page-title">通知渠道配置</div>
+        <div class="page-sub">凭证全局一套，加密存储；保存后自动清除 token 缓存并重新获取</div>
+
+        <div class="card">
+          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            钉钉 · 企业内部应用（工作通知）
+            <span class="badge b-green">已连通</span>
+            <span style="font-size:12px;color:#98a2b3;font-weight:400;" id="dingtest-last">最近测试：2026-11-12 11:05 成功（仅发给当前登录管理员）</span>
+          </h3>
+          <table>
+            <tr><th style="width:170px;">配置项</th><th>值</th><th style="width:110px;">操作</th></tr>
+            <tr><td>Client ID</td><td><code>dingjzpool2phq46dm94</code></td><td><button class="btn sm plain">修改</button></td></tr>
+            <tr><td>Client Secret</td><td><code>••••••••••••••••fmJ8V</code> <span style="font-size:12px;color:#98a2b3;">已加密，不可回显</span></td><td><button class="btn sm">重置</button></td></tr>
+            <tr><td>AgentId</td><td><code>5136179714</code></td><td><button class="btn sm plain">修改</button></td></tr>
+            <tr><td>启用状态</td><td><span class="badge b-green">已启用</span></td><td><button class="btn sm gray">停用</button></td></tr>
+          </table>
+          <div class="toolbar" style="margin-top:14px;">
+            <button class="btn" onclick="openModal('m-dingtest')">发送测试消息</button>
+            <button class="btn plain">查看发送日志</button>
+            <div class="right" style="font-size:12px;color:#8a94a6;line-height:32px;">出口 IP 需在钉钉后台两处白名单配置</div>
+          </div>
+          <div class="note" style="margin-top:12px;">
+            测试消息<b>只发给当前登录管理员本人</b>（用其账号绑定的钉钉），页面上没有"填手机号"的入口——避免测试消息发错人，也避免再出现写死号码的配置。<br>
+            保存凭证后系统自动清除 access_token 缓存并重新获取，避免「改了配置仍在用旧 token」。所有修改记审计日志，Secret 只记「已更换」，不记前后值。
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>其他渠道</h3>
+          <table>
+            <tr><th>渠道</th><th>用途</th><th>状态</th><th style="width:110px;">操作</th></tr>
+            <tr><td>钉钉群机器人</td><td>部门群播报</td><td><span class="badge" style="background:#f1f5f9;color:#64748b;">一期未启用</span></td><td><button class="btn sm plain">配置</button></td></tr>
+            <tr><td>微信公众号</td><td>供应商通知</td><td><span class="badge b-orange">待配置</span></td><td><button class="btn sm">去配置</button></td></tr>
+            <tr><td>站内消息</td><td><b>每条通知的强制副本</b>（全角色可查）</td><td><span class="badge b-green">始终启用 · 不可关闭</span></td><td>—</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 通知节点接收人 ========== -->
+      <div class="page" id="page-adm-receiver">
+        <div class="page-title">通知节点接收人</div>
+        <div class="page-sub">每个流程节点单独配置通知给谁；按角色配置的，人事变动自动生效，不用回来改</div>
+        <table>
+          <tr><th>流程节点</th><th>接收人</th><th>类型</th><th>渠道</th><th>预计触达</th><th style="width:100px;">操作</th></tr>
+          <tr><td>质检资料提交（进池）</td><td>质检员 + 张伟</td><td>角色 + 指定人员</td><td>钉钉 + 站内</td><td><span style="color:#dc2626;">共 5 人，4 人已绑定</span></td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>质检审核通过</td><td>供应商提交人</td><td>单据关系人</td><td>公众号 + 站内</td><td>随单据</td><td><span style="color:#98a2b3;">固定</span></td></tr>
+          <tr><td>质检审核退回</td><td>供应商提交人</td><td>单据关系人</td><td>公众号 + 站内</td><td>随单据</td><td><span style="color:#98a2b3;">固定</span></td></tr>
+          <tr><td>质检任务超时释放</td><td>原领取人</td><td>单据关系人</td><td>钉钉 + 站内</td><td>随单据</td><td><span style="color:#98a2b3;">固定</span></td></tr>
+          <tr><td>询价单提交</td><td>采购员</td><td>角色</td><td>钉钉 + 站内</td><td>共 3 人，3 人已绑定</td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>采购处理完成</td><td>报价员</td><td>角色</td><td>钉钉 + 站内</td><td>共 2 人，2 人已绑定</td><td><button class="btn sm plain">编辑</button></td></tr>
+          <tr><td>报价完成</td><td>销售提交人</td><td>单据关系人</td><td>钉钉 + 站内</td><td>随单据</td><td><span style="color:#98a2b3;">固定</span></td></tr>
+          <tr><td>公共池积压 &gt; 2 小时</td><td>老板 + 运营经理</td><td>指定人员</td><td>钉钉 + 站内</td><td>共 2 人，2 人已绑定</td><td><button class="btn sm plain">编辑</button></td></tr>
+        </table>
+        <div class="note" style="margin-top:14px;">
+          「预计触达」= 该节点当前会通知到的人数，及其中已绑定钉钉的人数。未绑定的改发站内信，<b>不影响其他人收到</b>。<br>
+          接收人只存「角色」或「用户」，<b>不存手机号</b>——人员入职、离职、调岗自动生效，不用找开发改配置。
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 通知场景与消息模板 ========== -->
+      <div class="page" id="page-adm-notify">
+        <div class="page-title">通知场景与消息模板</div>
+        <div class="page-sub">每个场景各自配「走哪些渠道 + 消息内容」；正文用变量占位，发送时自动替换成真实数据</div>
+        <div class="note blue">
+          怎么配：<b>左侧选场景 → 勾渠道 → 写标题与正文 → 点变量插入占位符 → 看预览 → 保存并测试发送</b>。
+          变量写法固定为 <code>{{变量名}}</code>，例如 <code>{{contract_no}}</code>；系统只允许使用下方列出的变量，写错会在保存时直接报错，不会等到发送时才静默变成空白。
+        </div>
+
+        <div class="picker">
+          <div class="picker-l">
+            <div class="pl-search"><input placeholder="搜索通知场景（支持中文）"></div>
+            <div class="pl-list" id="scene-list"></div>
+            <div class="pl-tools"><span style="font-size:12px;color:#98a2b3;">共 9 个场景 · 8 个已启用</span></div>
+          </div>
+
+          <div class="picker-r">
+            <div id="scene-hd" style="margin-bottom:10px;"></div>
+
+            <div class="line-hd">发送渠道</div>
+            <div style="display:flex;gap:22px;flex-wrap:wrap;margin-bottom:6px;">
+              <label style="font-size:12.5px;color:#475467;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ch-ding" checked> 钉钉工作通知（内部员工）</label>
+              <label style="font-size:12.5px;color:#475467;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="ch-wx"> 微信公众号（供应商）</label>
+              <label style="font-size:12.5px;color:#98a2b3;display:flex;align-items:center;gap:6px;" title="站内信为强制副本，所有场景都必须写，不可取消"><input type="checkbox" id="ch-inbox" checked disabled> 站内消息（<b style="color:#475467;">强制，不可取消</b>）</label>
+            </div>
+
+            <div class="line-hd" style="margin-top:12px;">标题 <span style="font-weight:400;font-size:12px;color:#98a2b3;">≤ 64 字符</span></div>
+            <input id="tpl-title" style="width:100%;box-sizing:border-box;">
+
+            <div class="line-hd" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+              <span>正文 <span style="font-weight:400;font-size:12px;color:#98a2b3;">钉钉 markdown，≤ 5000 字符</span></span>
+              <span style="font-weight:400;font-size:12px;color:#98a2b3;" id="tpl-count">0 字符</span>
+            </div>
+            <textarea id="tpl-body" class="tpl-body" rows="9" style="width:100%;box-sizing:border-box;" oninput="updateTplPreview()"></textarea>
+
+            <div class="line-hd" style="margin-top:12px;">可用变量 <span style="font-weight:400;font-size:12px;color:#98a2b3;">点击插入到光标处</span></div>
+            <div id="var-chips"></div>
+
+            <div class="line-hd" style="margin-top:8px;">预览 <span style="font-weight:400;font-size:12px;color:#98a2b3;">用示例数据渲染，实际发送时替换为真实值</span></div>
+            <div class="tpl-prev" id="tpl-prev"></div>
+
+            <div class="modal-foot" style="justify-content:space-between;align-items:center;">
+              <span style="font-size:12px;color:#98a2b3;">一期钉钉消息不带跳转链接，正文必须自含关键信息</span>
+              <span>
+                <button class="btn gray" onclick="resetTpl()">恢复默认</button>
+                <button class="btn plain" onclick="updateTplPreview(true)">刷新预览</button>
+                <button class="btn" onclick="saveTpl()">保存并测试发送</button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" style="margin-top:14px;">
+          <b>模板的几条硬规则</b>：① 变量只能从清单里选，写错保存即报错；② 公众号模板消息字段有长度限制（各字段 ≤ 20 字），超长自动截断并提示；
+          ③ 修改模板<b>不影响已发出的消息</b>，历史内容按发送时的版本留存；④ 每次保存生成新版本，可一键「恢复默认」回到系统内置文案；
+          ⑤ 保存后可「测试发送」——<b>只发给当前登录管理员本人</b>，用真实数据渲染，验证变量替换没问题。
+        </div>
+      </div>
+
+      <!-- ========== 管理后台 · 通知发送队列与额度 ========== -->
+      <div class="page" id="page-adm-queue">
+        <div class="page-title">通知发送队列与额度</div>
+        <div class="page-sub">钉钉通知全局限速 1 条/秒、串行发送、绝不并发；每月上限 10,000 条，超额转待推送池，由管理员手动推送</div>
+
+        <div class="note blue">
+          <b>为什么要排队</b>：钉钉对企业应用的接口调用有开发资源配额，短时间内并发发送会被限流（返回频率超限），严重时连累同应用下的其他接口。
+          因此所有钉钉通知先入库排队，由发送程序<b>一条一条发</b>——全平台合计 <b>每秒最多 1 条</b>（不是每人 1 条/秒）。
+          站内信不排队、不占额度，<b>立即到达</b>。
+        </div>
+
+        <!-- 本月配额 -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;">
+            <div>
+              <div style="font-size:12.5px;color:#667085;">本月钉钉应用消息（2026 年 11 月）</div>
+              <div style="font-size:26px;font-weight:700;color:#0F2A4A;line-height:1.4;">
+                10,000 <span style="font-size:14px;color:#98a2b3;font-weight:400;">/ 10,000 条</span>
+                <span class="badge b-red" style="vertical-align:middle;">已达上限</span>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:12.5px;color:#667085;line-height:1.95;">
+              剩余可用 <b style="color:#dc2626;">0 条</b> ·
+              待推送 <b style="color:#dc2626;">6 条</b><br>
+              手动放行 <b>0 条</b> · 失败待重试 <b>2 条</b><br>
+              <span style="color:#98a2b3;">每月 1 日 00:00 自动重置</span>
+            </div>
+          </div>
+
+          <div style="position:relative;margin-top:14px;height:10px;background:#eaecf0;border-radius:6px;overflow:hidden;">
+            <div style="width:100%;height:100%;background:linear-gradient(90deg,#f79009,#dc2626);"></div>
+            <div style="position:absolute;left:80%;top:0;width:2px;height:100%;background:rgba(255,255,255,.95);"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#98a2b3;margin-top:6px;">
+            <span>0</span>
+            <span style="color:#d97706;">80% 预警线（8,000 条）</span>
+            <span>10,000</span>
+          </div>
+          <div style="font-size:12px;color:#98a2b3;margin-top:8px;">
+            计量口径：只算<b>钉钉应用消息发送成功</b>的条数；站内信、公众号不计入。上限可在系统参数调整，<b>改后次月生效</b>（当月账目不变）。
+          </div>
+        </div>
+
+        <!-- 队列状态 -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+          <div class="card" style="margin:0;">
+            <div style="font-size:12.5px;color:#667085;">队列中</div>
+            <div style="font-size:24px;font-weight:700;color:#0F2A4A;margin:4px 0;">0 <span style="font-size:13px;font-weight:400;color:#98a2b3;">条</span></div>
+            <div style="font-size:12px;color:#dc2626;">已暂停：本月额度用尽，新通知不再自动发送</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div style="font-size:12.5px;color:#667085;">今日已发 / 限速</div>
+            <div style="font-size:24px;font-weight:700;color:#0F2A4A;margin:4px 0;">42 <span style="font-size:13px;font-weight:400;color:#98a2b3;">条 · 1 条/秒</span></div>
+            <div style="font-size:12px;color:#98a2b3;">今日 09:12 曾积压 128 条，2 分 08 秒发完</div>
+          </div>
+          <div class="card" style="margin:0;">
+            <div style="font-size:12.5px;color:#667085;">失败待重试</div>
+            <div style="font-size:24px;font-weight:700;color:#0F2A4A;margin:4px 0;">2 <span style="font-size:13px;font-weight:400;color:#98a2b3;">条</span></div>
+            <div style="font-size:12px;color:#98a2b3;">退避重试中（1 → 5 → 15 分钟）；站内信已同时送达，不受影响</div>
+          </div>
+        </div>
+
+        <!-- 待推送池 -->
+        <div class="card">
+          <h3 style="display:flex;align-items:center;gap:10px;">待推送池
+            <span class="badge b-red">6 条</span>
+            <span style="font-size:12px;font-weight:400;color:#98a2b3;">超额被拦下的钉钉消息；<b>站内信副本已同时发出</b>，人不至于漏事</span>
+          </h3>
+
+          <div class="toolbar">
+            <select><option>全部场景</option><option>质检资料提交</option><option>质检资料退回</option><option>询价提交</option><option>报价完成</option></select>
+            <select><option>2026-11</option><option>2026-10</option></select>
+            <input placeholder="接收人 / 单号">
+            <div class="right">
+              <button class="btn plain" onclick="alert('原型演示：6 条已忽略，不再发钉钉；记录保留，站内信仍在。')">忽略所选</button>
+              <button class="btn" id="btn-push" disabled onclick="openPushModal()">手动推送</button>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="push-all" onchange="togglePushAll(this)"></th>
+                <th style="width:130px;">时间</th><th>场景</th><th>接收人</th><th>标题</th>
+                <th style="width:90px;">站内信副本</th><th style="width:150px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="push-tbody">
+              <tr>
+                <td><input type="checkbox" onchange="updPushBar()"></td>
+                <td>11-16 10:41</td><td>质检资料退回</td><td>李强（供应商·山东梁山）</td>
+                <td>合同 BYF-2026-1112 有 1 个产品被退回，请重新提交</td>
+                <td><span class="badge b-green">已发</span></td>
+                <td><button class="btn sm plain">查看</button> <button class="btn sm gray">忽略</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" onchange="updPushBar()"></td>
+                <td>11-16 10:41</td><td>质检资料退回</td><td>王磊（供应商·徐州鑫达）</td>
+                <td>合同 BYF-2026-1109 审核未通过，原因见平台</td>
+                <td><span class="badge b-green">已发</span></td>
+                <td><button class="btn sm plain">查看</button> <button class="btn sm gray">忽略</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" onchange="updPushBar()"></td>
+                <td>11-16 10:39</td><td>询价提交</td><td>刘昊（采购员）</td>
+                <td>新询价待处理：BYF-询价-1116-03</td>
+                <td><span class="badge b-green">已发</span></td>
+                <td><button class="btn sm plain">查看</button> <button class="btn sm gray">忽略</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" onchange="updPushBar()"></td>
+                <td>11-16 10:38</td><td>报价完成</td><td>陈静（销售）</td>
+                <td>询价 BYF-2026-1116-02 已报价，可在平台查看附件</td>
+                <td><span class="badge b-green">已发</span></td>
+                <td><button class="btn sm plain">查看</button> <button class="btn sm gray">忽略</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" onchange="updPushBar()"></td>
+                <td>11-16 10:36</td><td>任务超时释放</td><td>赵敏（质检员）</td>
+                <td>任务已释放回公共池（合同 BYF-2026-1108）</td>
+                <td><span class="badge b-green">已发</span></td>
+                <td><button class="btn sm plain">查看</button> <button class="btn sm gray">忽略</button></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox" onchange="updPushBar()"></td>
+                <td>11-16 10:35</td><td>质检资料提交</td><td>质检员角色（3 人）</td>
+                <td>新资料待领取：合同 BYF-2026-1116，供应商 河北宏远</td>
+                <td><span class="badge b-green">已发</span></td>
+                <td><button class="btn sm plain">查看</button> <button class="btn sm gray">忽略</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="note" style="margin-top:12px;">
+            手动推送规则：① 允许<b>突破月度上限</b>（人工已确认），但仍按 <b>1 条/秒</b> 排队发送，不加速；② 单次最多 200 条，多了分批；
+            ③ 必须勾选「已知晓超出限额」才能提交；④ 每条标记手动推送人，整批写审计日志；⑤ 提交后只提示「已加入发送队列」，<b>不会提示"发送成功"</b>——入队不等于送达。
+          </div>
+        </div>
+
+        <!-- 发送记录 -->
+        <div class="card">
+          <h3>发送记录（可反查任意一条通知的下场）</h3>
+          <div class="toolbar">
+            <select><option>全部状态</option><option>排队中</option><option>已发送</option><option>超限待推送</option><option>失败</option><option>降级站内</option></select>
+            <input placeholder="单据号 / 合同号 / 询价单号">
+            <div class="right"><button class="btn plain">导出</button></div>
+          </div>
+          <table>
+            <thead><tr><th>时间</th><th>场景</th><th>接收人</th><th>渠道</th><th>状态</th><th>重试</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>10:41:07</td><td>质检资料退回</td><td>李强</td><td>钉钉</td><td><span class="badge b-red">超限待推送</span></td><td>0</td><td>本月额度已用尽，站内信已补发</td></tr>
+              <tr><td>10:40:52</td><td>质检资料提交</td><td>质检员（3 人）</td><td>钉钉</td><td><span class="badge b-green">已发送</span></td><td>0</td><td>task_id=8421...，已送达</td></tr>
+              <tr><td>10:40:31</td><td>询价提交</td><td>刘昊</td><td>钉钉</td><td><span class="badge b-green">已发送</span></td><td>1</td><td>首次频率超限，退避 1 秒后成功（不计失败次数）</td></tr>
+              <tr><td>10:39:58</td><td>报价完成</td><td>陈静</td><td>钉钉</td><td><span class="badge b-orange">失败待重试</span></td><td>1</td><td>errcode 81013：userid 无效，将降级站内信</td></tr>
+              <tr><td>10:39:12</td><td>群播报·积压提醒</td><td>老板、运营经理</td><td>站内</td><td><span class="badge b-gray">降级站内</span></td><td>3</td><td>钉钉 3 次失败，已转站内信</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ========== 手动推送确认弹窗 ========== -->
+      <div class="modal-mask" id="m-push">
+        <div class="modal">
+          <h3>手动推送 · 突破本月额度</h3>
+          <div class="msub">本次推送会超出月度上限，请确认三件事</div>
+
+          <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;padding:12px 14px;font-size:13px;color:#7c2d12;line-height:2;">
+            本次推送 <b id="pm-count">0</b> 条<br>
+            本月已发 <b>10,000 / 10,000</b> 条，本次将超出 <b id="pm-over">0</b> 条<br>
+            按 1 条/秒串行发送，预计耗时 <b id="pm-sec">0</b> 秒
+          </div>
+
+          <div class="note" style="margin-top:12px;">
+            推送后仍然 <b>1 条/秒</b>，不会并发、不会加速；每条会记录手动推送人与时间，整批写审计日志。
+          </div>
+
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#475467;margin-top:14px;">
+            <input type="checkbox" id="pm-ok" onchange="pmAgree(this)" style="margin-top:2px;">
+            <span>我已知晓本次推送将超出本月 10,000 条限额，并同意继续发送</span>
+          </label>
+
+          <div class="modal-foot">
+            <button class="btn gray" onclick="closeModal('m-push')">取消</button>
+            <button class="btn" id="pm-submit" disabled onclick="doManualPush()">确认推送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 消息中心（全角色） ========== -->
+      <div class="page" id="page-msg-center">
+        <div class="page-title">消息中心</div>
+        <div class="page-sub">每条通知都会在这里留下一份站内信——钉钉没绑定、额度用完、手机静音、正在休假，这里都还在</div>
+
+        <div class="note blue">
+          <b>站内信是强制副本，不是"发失败才补"</b>：通知一产生就先写站内信（与业务操作同一次提交），再排队发钉钉。
+          内容与手机推送<b>完全同一份</b>，不做删减；不占钉钉每月 1 万条额度，不受 1 条/秒限速，也不受免打扰时段限制。
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat"><div class="num" id="msg-unread" style="color:#dc2626;">0</div><div class="lbl">未读</div></div>
+          <div class="stat"><div class="num" id="msg-today">0</div><div class="lbl">今日收到</div></div>
+          <div class="stat"><div class="num" id="msg-qc">0</div><div class="lbl">质检相关</div></div>
+          <div class="stat"><div class="num" id="msg-inq">0</div><div class="lbl">询价相关</div></div>
+        </div>
+
+        <div class="toolbar">
+          <select id="msg-filter" onchange="renderMsgList()">
+            <option value="all">全部消息</option>
+            <option value="unread">仅未读</option>
+            <option value="质检">质检</option>
+            <option value="询价">询价</option>
+            <option value="系统">系统</option>
+          </select>
+          <input placeholder="搜索标题 / 合同号 / 询价单号">
+          <div class="right"><button class="btn plain" onclick="readAllMsg()">全部标记已读</button></div>
+        </div>
+
+        <table>
+          <tr>
+            <th style="width:132px;">时间</th>
+            <th>标题</th>
+            <th style="width:74px;">类型</th>
+            <th style="width:150px;">关联单据</th>
+            <th style="width:104px;">钉钉</th>
+            <th style="width:80px;">操作</th>
+          </tr>
+          <tbody id="msg-tbody"></tbody>
+        </table>
+
+        <div class="note" style="margin-top:14px;">
+          <b>几条硬规则</b>：① 内容与钉钉推送同源，只有一份正文，不允许两套文案；② 站内信<b>不占钉钉额度</b>、不限速、不受免打扰时段影响；
+          ③ <b>不删除、不自动清理</b>——它同时是"当时通知里到底写了什么"的凭证；④ 只能看到发给自己的消息，接口层强制按接收人过滤，传别人的 ID 一律无效。
+        </div>
+      </div>
+
+      <!-- ========== 消息详情弹窗 ========== -->
+      <div class="modal-mask" id="m-msg">
+        <div class="modal wide">
+          <h3 id="msg-hd-title">消息详情</h3>
+          <div class="msub" id="msg-hd-sub"></div>
+          <div style="background:#f8f9fb;border:1px solid #e8eaee;border-radius:6px;padding:14px 16px;font-size:13px;line-height:1.95;color:#344054;white-space:pre-wrap;" id="msg-hd-body"></div>
+          <div class="note" style="margin-top:12px;" id="msg-hd-note"></div>
+          <div class="modal-foot">
+            <button class="btn gray" onclick="closeModal('m-msg')">关闭</button>
+            <button class="btn plain" onclick="alert('原型演示：一期未开公网域名，按单号到对应工作台搜索定位；开域名后此处直接跳转单据详情。')">去处理</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 说明（所有角色可见） ========== -->
+      <div class="page" id="page-guide">
+        <div class="page-title">原型说明 · 状态流转</div>
+        <div class="page-sub">当前版本要点：产品两级（族 + 配置编码）、批次独立、角色与按钮权限可配、通知模板可编辑、询价支持中文单号</div>
+        <div class="card">
+          <h3>质检资料状态</h3>
+          <div class="flow">
+            <div class="fstep gray">草稿<small>可编辑/删除</small></div><div class="farrow">→</div>
+            <div class="fstep">提交<small>进入审核队列</small></div><div class="farrow">→</div>
+            <div class="fstep">待审核</div><div class="farrow">→</div>
+            <div class="fstep">审核通过</div>
+          </div>
+          <div class="flow" style="margin-top:10px;">
+            <div class="fstep gray">待审核<small>可撤回</small></div><div class="farrow">→</div>
+            <div class="fstep gray">已撤回<small>可编辑重新提交</small></div>
+            <div class="farrow" style="padding:0 16px;">/</div>
+            <div class="fstep gray">审核退回<small>可编辑重新提交</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>任务领取（质检 / 询价通用）</h3>
+          <div class="flow">
+            <div class="fstep gray">提交 → 进入公共池<small>同角色可见</small></div><div class="farrow">→</div>
+            <div class="fstep">领取任务<small>锁定到本人</small></div><div class="farrow">→</div>
+            <div class="fstep">本人处理<small>他人只读</small></div><div class="farrow">→</div>
+            <div class="fstep">提交结论 / 处理附件</div><div class="farrow">→</div>
+            <div class="fstep">流转下一环节</div>
+          </div>
+          <div class="flow" style="margin-top:10px;">
+            <div class="fstep gray">领取人点「退回公共池」</div><div class="farrow">→</div>
+            <div class="fstep gray">任务释放，他人可领取<small>已填内容保留为草稿</small></div>
+            <div class="farrow" style="padding:0 16px;">/</div>
+            <div class="fstep gray">超时未处理<small>系统自动退回池</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>询价单状态</h3>
+          <div class="flow">
+            <div class="fstep">销售提交<small>单号+备注+附件</small></div><div class="farrow">→</div>
+            <div class="fstep">待采购处理</div><div class="farrow">→</div>
+            <div class="fstep">采购上传附件提交</div><div class="farrow">→</div>
+            <div class="fstep">待报价</div><div class="farrow">→</div>
+            <div class="fstep">报价员上传报价附件</div><div class="farrow">→</div>
+            <div class="fstep">已报价<small>销售收到通知</small></div>
+          </div>
+          <div style="font-size:13px;color:#8a94a6;margin-top:10px;">销售与采购员在各自环节均可「撤回」重做；撤回后状态回退一步。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 弹窗 ==================== -->
+<div class="modal-mask" id="m-qc-upload">
+  <div class="modal wide">
+    <h3>上传 / 编辑质检资料</h3>
+    <div class="msub">合同号是单据唯一标识；一个合同可添加多个产品，每个产品的字段与附件各自独立</div>
+    <div class="form-row"><label>合同号 <span class="req">*</span></label><div class="ctl"><input placeholder="如：BYF-2026-1103"><div class="hint">全库唯一，提交时校验；重复会提示"该合同号已存在"</div></div></div>
+
+    <div class="line-hd" style="margin-top:6px;">产品明细 <span class="badge b-blue">2 个产品</span></div>
+
+    <div style="border:1px solid #e5e8ef;border-radius:8px;padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="font-size:13.5px;">产品 1 · 凸轮轴 · 1600mm <span class="badge b-gray">CP-001-L16</span> <span class="badge b-purple">批次 1</span></b>
+        <span style="font-size:12px;color:#dc2626;cursor:pointer;">移除</span>
+      </div>
+      <div class="form-row"><label>批次号 <span class="req">*</span></label><div class="ctl"><input value="1" style="max-width:120px;"><div class="hint">同一合同同一产品分批交货时填不同批次（1、2、3…），每批检测报告独立</div></div></div>
+      <div class="form-row"><label>材质牌号 <span class="req">*</span></label><div class="ctl"><select><option>20CrMnTi</option><option>40Cr</option><option>45# 钢</option></select></div></div>
+      <div class="form-row"><label>热处理硬度 HRC <span class="req">*</span></label><div class="ctl"><input placeholder="如：58-62"></div></div>
+      <div class="form-row"><label>探伤报告编号 <span class="req">*</span></label><div class="ctl"><input placeholder="报告编号"></div></div>
+      <div class="form-row"><label>出具日期 <span class="req">*</span></label><div class="ctl"><input type="date"></div></div>
+      <div class="form-row"><label>检测报告附件 <span class="req">*</span></label><div class="ctl"><div class="upload-zone" style="padding:14px;">＋ 上传该产品的检测报告（PDF / JPG）</div></div></div>
+    </div>
+
+    <div style="border:1px solid #e5e8ef;border-radius:8px;padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="font-size:13.5px;">产品 2 · 蹄铁 · 加宽 220mm <span class="badge b-gray">PT-002-W220</span> <span class="badge b-purple">批次 1</span></b>
+        <span style="font-size:12px;color:#dc2626;cursor:pointer;">移除</span>
+      </div>
+      <div class="form-row"><label>批次号 <span class="req">*</span></label><div class="ctl"><input value="1" style="max-width:120px;"></div></div>
+      <div class="form-row"><label>尺寸公差 <span class="req">*</span></label><div class="ctl"><input placeholder="如：±0.5mm"></div></div>
+      <div class="form-row"><label>摩擦系数 <span class="req">*</span></label><div class="ctl"><input placeholder="如：0.38"></div></div>
+      <div class="form-row"><label>台架试验报告号</label><div class="ctl"><input placeholder="选填"></div></div>
+      <div class="form-row"><label>出具日期 <span class="req">*</span></label><div class="ctl"><input type="date"></div></div>
+      <div class="form-row"><label>检测报告附件 <span class="req">*</span></label><div class="ctl"><div class="upload-zone" style="padding:14px;">＋ 上传该产品的检测报告（PDF / JPG）</div></div></div>
+    </div>
+
+    <button class="btn plain" style="width:100%;" onclick="alert('原型演示：再选一个产品，表单按该产品的字段配置渲染')">＋ 添加产品</button>
+    <div class="note" style="margin-top:14px;">切换产品后字段会整组变化：凸轮轴问硬度与探伤，蹄铁问尺寸公差与摩擦系数——这就是"字段跟产品绑定"的意义，不会出现一张表单要求所有产品填相同字段。</div>
+
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-qc-upload')">取消</button>
+      <button class="btn plain" onclick="alert('原型演示：保存为草稿，可稍后编辑再提交')">保存草稿</button>
+      <button class="btn" onclick="alert('原型演示：该合同下 2 个产品整体提交，进入质检员审核队列，状态变为「已提交待审核」');closeModal('m-qc-upload')">提交审核</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-qc-view">
+  <div class="modal wide">
+    <h3>质检资料详情 · BYF-2026-1103</h3>
+    <div class="msub">状态：已提交待审核 · 提交人：李学斌 · 2026-11-11 09:20</div>
+    <div class="split">
+      <div>
+        <div class="preview" style="height:220px;">📄 附件预览</div>
+      </div>
+      <div>
+        <div class="kv">
+          <div class="k">合同号</div><div><b>BYF-2026-1103</b></div>
+          <div class="k">产品型号</div><div>13米仓栏半挂车</div>
+          <div class="k">检测项目</div><div>车架焊缝探伤</div>
+          <div class="k">检测机构</div><div>山东省特种设备检测院</div>
+          <div class="k">出具日期</div><div>2026-11-08</div>
+        </div>
+        <ul class="timeline" style="margin-top:16px;">
+          <li class="done">创建草稿<span class="t">2026-11-10 16:20</span></li>
+          <li class="done">提交审核<span class="t">2026-11-11 09:20</span></li>
+          <li class="current">等待质检员审核</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn gray" onclick="closeModal('m-qc-view')">关闭</button><button class="btn plain">下载全部附件</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-inq-new">
+  <div class="modal">
+    <h3>新建询价单</h3>
+    <div class="msub">必填两项：<b>询价单号 + 询价单名称</b>；名称默认带入附件文件名，可修改。提交人自动带出当前账号</div>
+    <div class="form-row"><label>询价单号 <span class="req">*</span></label><div class="ctl"><input id="inq-no" placeholder="如：2026-11-11 澳洲客户-13米仓栏"><div class="hint">2～64 个字符，支持<b>中英文、数字、-、_</b>（可含汉字，如"2026-11-11 澳洲客户"），不能有空格；全库唯一</div></div></div>
+    <div class="form-row"><label>询价单名称 <span class="req">*</span></label><div class="ctl"><input id="inq-name" value="客户询价单-20261111"><div class="hint">建议直接使用询价单附件的文件名，便于双方对照查找；<span class="lnk" style="color:#2563eb;cursor:pointer;text-decoration:underline;" onclick="fillInqName()">从附件文件名带入</span></div></div></div>
+    <div class="form-row"><label>提交人</label><div class="ctl"><input value="Eric Chen" readonly style="background:#f5f7fa;color:#666;"><div class="hint">自动带出当前登录账号的英文名，不可修改</div></div></div>
+    <div class="form-row"><label>备注</label><div class="ctl"><textarea rows="3" placeholder="选填：客户要求、交期、特殊配置等"></textarea></div></div>
+    <div class="form-row"><label>询价单附件 <span class="req">*</span></label><div class="ctl">
+      <div class="file-row"><div class="fi">PDF</div><div>客户询价单-20261111.pdf<span style="color:#98a2b3;font-size:12px;"> · 620KB</span></div><span class="fc">删除</span></div>
+      <div class="upload-zone" style="padding:16px;" onclick="alert('原型演示：选择文件后，文件名（去扩展名）自动填入上方的「询价单名称」，用户可再修改')">＋ 继续添加附件（支持 PDF / Excel / 图片）<br><small>上传后自动带入「询价单名称」</small></div>
+    </div></div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-inq-new')">取消</button>
+      <button class="btn plain">保存草稿</button>
+      <button class="btn" onclick="alert('原型演示：提交后进入采购员「待处理」列表，采购员收到公众号提醒');closeModal('m-inq-new')">提交询价单</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-inq-handle">
+  <div class="modal">
+    <h3>处理询价单 · XJ-2026-1111-03</h3>
+    <div class="msub">处理结果以附件提交；<b>本次提交将生成 v3</b>，原 v2 自动转为历史版本可查</div>
+    <div class="kv" style="margin-bottom:16px;">
+      <div class="k">提交人</div><div>Eric Chen · 2026-11-11 10:02</div>
+      <div class="k">备注</div><div>13米仓栏 ×5 台，客户要求 12/20 前到港</div>
+      <div class="k">询价附件</div><div><span class="attach">客户询价单-20261111.pdf</span></div>
+    </div>
+    <div class="form-row"><label>处理附件 <span class="req">*</span></label><div class="ctl">
+      <div class="file-row"><div class="fi">XLS</div><div>成本核算表-XJ111103.xlsx<span style="color:#98a2b3;font-size:12px;"> · 86KB</span></div><span class="fc">删除</span></div>
+      <div class="upload-zone" style="padding:16px;">＋ 上传成本核算 / 供应商报价 / 其他处理文件</div>
+    </div></div>
+    <div class="form-row"><label>处理说明</label><div class="ctl"><textarea rows="2" placeholder="选填：比价情况、交期确认等"></textarea></div></div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-inq-handle')">取消</button>
+      <button class="btn plain">暂存</button>
+      <button class="btn" onclick="alert('原型演示：提交后状态变为「已处理待报价」，报价员收到通知');closeModal('m-inq-handle')">提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-quote-upload">
+  <div class="modal">
+    <h3>上传报价 · XJ-2026-1110-05</h3>
+    <div class="msub">报价以附件上传方式录入；<b>本次提交将生成 v3</b>（当前 v2），销售只看到最新有效版本</div>
+    <div class="kv" style="margin-bottom:16px;">
+      <div class="k">提交人</div><div>Eric Chen · 2026-11-10 15:40</div>
+      <div class="k">询价附件</div><div><span class="attach">客户询价单.pdf</span></div>
+      <div class="k">处理附件</div><div><span class="attach">成本核算表.xlsx</span></div>
+    </div>
+    <div class="form-row"><label>报价附件 <span class="req">*</span></label><div class="ctl">
+      <div class="upload-zone">＋ 上传对外报价单（PDF / Excel）<br><small>报价单须经老板确认后上传</small></div>
+    </div></div>
+    <div class="form-row"><label>报价说明</label><div class="ctl"><textarea rows="2" placeholder="选填"></textarea></div></div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-quote-upload')">取消</button>
+      <button class="btn" onclick="alert('原型演示：提交后状态变为「已报价」，销售收到公众号通知');closeModal('m-quote-upload')">提交报价</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-add-sup">
+  <div class="modal">
+    <h3>新建供应商账号</h3>
+    <div class="msub">供应商不开放注册，账号由公司创建；<b>手机号即登录账号</b>，不可另设</div>
+    <div class="form-row"><label>企业名称 <span class="req">*</span></label><div class="ctl"><input placeholder="如：山东梁山挂车配件厂"></div></div>
+    <div class="form-row"><label>联系人 <span class="req">*</span></label><div class="ctl"><input placeholder="姓名"></div></div>
+    <div class="form-row"><label>手机号 <span class="req">*</span></label><div class="ctl"><input placeholder="11 位手机号" oninput="document.getElementById('sup-acc').value=this.value"><div class="hint">全库唯一，重复会提示"该手机号已存在"</div></div></div>
+    <div class="form-row"><label>登录账号</label><div class="ctl"><input id="sup-acc" placeholder="自动取上方手机号" readonly style="background:#f5f7fa;color:#667085;"><div class="hint">与手机号一致，只读；后续换号需管理员操作</div></div></div>
+    <div class="form-row"><label>初始密码</label><div class="ctl"><input placeholder="首次登录强制修改"></div></div>
+    <div class="modal-foot"><button class="btn gray" onclick="closeModal('m-add-sup')">取消</button><button class="btn" onclick="alert('原型演示：账号创建成功（登录账号=手机号），供应商可登录上传质检资料');closeModal('m-add-sup')">创建账号</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-add-inner">
+  <div class="modal">
+    <h3>新建内部账号</h3>
+    <div class="msub">手机号唯一且作为登录账号；英文名将作为询价单「提交人」展示</div>
+    <div class="form-row"><label>姓名 <span class="req">*</span></label><div class="ctl"><input placeholder="中文姓名"></div></div>
+    <div class="form-row"><label>手机号 <span class="req">*</span></label><div class="ctl"><input placeholder="11 位手机号"><div class="hint">唯一标识，同时用于钉钉绑定</div></div></div>
+    <div class="form-row"><label>英文名 <span class="req">*</span></label><div class="ctl"><input placeholder="如：Eric Chen"><div class="hint">销售提交询价单时自动带出此名称</div></div></div>
+    <div class="form-row"><label>角色 <span class="req">*</span></label><div class="ctl"><select><option>销售</option><option>采购员</option><option>报价员</option><option>质检员</option><option>运营经理</option><option>管理员</option></select></div></div>
+    <div class="form-row"><label>部门</label><div class="ctl"><select><option>运营部</option><option>销售部</option></select></div></div>
+    <div class="form-row"><label>初始密码</label><div class="ctl"><input placeholder="首次登录强制修改"></div></div>
+    <div class="modal-foot"><button class="btn gray" onclick="closeModal('m-add-inner')">取消</button><button class="btn" onclick="alert('原型演示：内部账号创建成功');closeModal('m-add-inner')">创建账号</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-add-field">
+  <div class="modal">
+    <h3>新增质检字段</h3>
+    <div class="msub">字段挂在具体产品下，只对所选产品的表单生效</div>
+    <div class="form-row"><label>所属产品 <span class="req">*</span></label><div class="ctl"><select><option>凸轮轴 · CP-001</option><option>蹄铁 · PT-002</option><option>12T 车轴 · AX-012-D</option><option>所有产品（通用字段）</option></select><div class="hint">选「所有产品」时才是共用字段，普通产品字段不要选这一项</div></div></div>
+    <div class="form-row"><label>字段名称 <span class="req">*</span></label><div class="ctl"><input placeholder="如：批次号"></div></div>
+    <div class="form-row"><label>字段类型</label><div class="ctl"><select><option>文本</option><option>数字</option><option>日期</option><option>下拉选择</option><option>文件上传</option></select></div></div>
+    <div class="form-row"><label>是否必填</label><div class="ctl"><select><option>否</option><option>是</option></select></div></div>
+    <div class="form-row"><label>是否唯一</label><div class="ctl"><select><option>否</option><option>是</option></select><div class="hint">全库唯一字段（如合同号）不可重复录入</div></div></div>
+    <div class="modal-foot"><button class="btn gray" onclick="closeModal('m-add-field')">取消</button><button class="btn" onclick="alert('原型演示：字段已新增，供应商表单即时生效');closeModal('m-add-field')">保存</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-import-user">
+  <div class="modal wide">
+    <h3>批量导入用户</h3>
+    <div class="msub">必须使用平台模板：列名与顺序不可改；<b>手机号为唯一标识</b></div>
+    <div class="note blue">流程：① 下载模板 → ② 填写上传 → ③ 系统预校验 → ④ 确认导入。<b>校验不通过的行不入库</b>，重复手机号逐行提示具体号码，不会静默覆盖已有账号。</div>
+    <div class="form-row"><label>模板</label><div class="ctl"><button class="btn plain sm" onclick="alert('原型演示：下载模板 用户导入模板.xlsx')">下载用户导入模板（.xlsx）</button><div class="hint">列：姓名、英文名、手机号、角色、部门、所属供应商（供应商角色必填）</div></div></div>
+    <div class="form-row"><label>上传文件 <span class="req">*</span></label><div class="ctl">
+      <div class="file-row"><div class="fi">XLS</div><div>用户导入_20261113.xlsx<span style="color:#98a2b3;font-size:12px;"> · 18 行 · 42KB</span></div><span class="fc">删除</span></div>
+      <div class="upload-zone" style="padding:14px;">＋ 重新上传（仅 .xlsx，单次 ≤ 500 行）</div>
+    </div></div>
+
+    <div class="line-hd">预校验结果 <span class="badge b-green">可导入 15 行</span> <span class="badge b-red">失败 3 行</span></div>
+    <table>
+      <tr><th style="width:56px;">行号</th><th style="width:130px;">手机号</th><th style="width:90px;">姓名</th><th style="width:80px;">角色</th><th>结果 / 原因</th></tr>
+      <tr><td>3</td><td><b>138****6254</b></td><td>张伟</td><td>采购员</td><td><span style="color:#dc2626;">手机号已存在（张伟 · 运营部 · 采购员）</span></td></tr>
+      <tr><td>7</td><td><b>138****6254</b></td><td>张伟</td><td>采购员</td><td><span style="color:#dc2626;">与文件内第 3 行手机号重复</span></td></tr>
+      <tr><td>12</td><td><b>139****0000</b></td><td>（空）</td><td>—</td><td><span style="color:#dc2626;">手机号格式错误；姓名不能为空</span></td></tr>
+      <tr><td colspan="5" style="font-size:12px;color:#8a94a6;">其余 15 行校验通过。失败行修正后可再次导入，不影响已导入成功的行。</td></tr>
+    </table>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-import-user')">取消</button>
+      <button class="btn plain" onclick="alert('原型演示：导出失败明细（行号 + 手机号 + 原因），可直接改完再传')">导出失败明细</button>
+      <button class="btn" onclick="alert('原型演示：成功导入 15 个账号，失败 3 行未入库；初始密码另行通知');closeModal('m-import-user')">导入 15 行</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-import-product">
+  <div class="modal">
+    <h3>导入产品配置</h3>
+    <div class="msub">必须使用平台模板；<b>配置编码</b>为唯一键（同一产品不同配置就是不同编码）</div>
+    <div class="note blue">重复行<b>跳过不入库</b>，其余照常导入：同一文件内重复、与库内重复都会逐行提示，不覆盖已有编码。</div>
+    <div class="form-row"><label>模板</label><div class="ctl"><button class="btn plain sm" onclick="alert('原型演示：下载模板 产品配置导入模板.xlsx')">下载导入模板（.xlsx）</button><div class="hint">列：产品族、配置编码、配置名称、规格参数（如「长度:1600mm;载重:20T」）、单位、版本、备注</div></div></div>
+    <div class="form-row"><label>上传文件 <span class="req">*</span></label><div class="ctl">
+      <div class="file-row"><div class="fi">XLS</div><div>产品配置清单_20261113.xlsx<span style="color:#98a2b3;font-size:12px;"> · 12 行</span></div><span class="fc">删除</span></div>
+      <div class="upload-zone" style="padding:14px;">＋ 选择文件</div>
+    </div></div>
+    <div class="line-hd">预校验结果 <span class="badge b-green">可导入 9 行</span> <span class="badge b-red">重复 2 行</span> <span class="badge b-orange">产品族不存在 1 行</span></div>
+    <table>
+      <tr><th style="width:56px;">行号</th><th style="width:120px;">配置编码</th><th>配置名称</th><th>结果 / 原因</th></tr>
+      <tr><td>2</td><td><b>CP-001-L12</b></td><td>凸轮轴 · 1200mm</td><td><span style="color:#dc2626;">编码已存在（v3 · 现行），跳过</span></td></tr>
+      <tr><td>6</td><td><b>PT-002-W220</b></td><td>蹄铁 · 加宽 220mm</td><td><span style="color:#dc2626;">编码已存在（v2 · 现行），跳过</span></td></tr>
+      <tr><td>9</td><td><b>RV-001-A</b></td><td>继动阀 · A 型</td><td><span style="color:#d97706;">产品族「继动阀」不存在，请先建档（该行不入库）</span></td></tr>
+    </table>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-import-product')">取消</button>
+      <button class="btn" onclick="alert('原型演示：成功导入 9 条产品配置，重复 2 行与产品族缺失 1 行跳过；可导出失败明细修正后重传');closeModal('m-import-product')">导入 9 行</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-add-product">
+  <div class="modal">
+    <h3>新增产品配置</h3>
+    <div class="msub">配置编码是唯一标识：同一产品不同长度 / 载重 / 材质，就是不同配置、不同编码</div>
+    <div class="form-row"><label>所属产品族 <span class="req">*</span></label><div class="ctl"><select><option>凸轮轴（CP）</option><option>蹄铁（PT）</option><option>12T 车轴（AX）</option><option>悬挂总成（SP）</option></select><div class="hint">产品族决定质检字段模板；该族尚未配字段时，新增后请先配字段</div></div></div>
+    <div class="form-row"><label>配置编码 <span class="req">*</span></label><div class="ctl"><input placeholder="如：CP-001-L16-HD"><div class="hint">全库唯一；建议按「前缀-流水-规格」命名，编码一经使用不再改（改配置=发新版本）</div></div></div>
+    <div class="form-row"><label>配置名称 <span class="req">*</span></label><div class="ctl"><input placeholder="如：凸轮轴 · 1600mm 重载"></div></div>
+    <div class="form-row"><label>规格参数 <span class="req">*</span></label><div class="ctl">
+      <div style="display:flex;gap:8px;margin-bottom:6px;"><input placeholder="参数名，如：长度" style="max-width:150px;"><input placeholder="值，如：1600mm"><button class="btn sm gray" type="button">删除</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;"><input placeholder="参数名，如：载重" style="max-width:150px;" value="载重"><input placeholder="值" value="20T"><button class="btn sm gray" type="button">删除</button></div>
+      <div style="display:flex;gap:8px;"><input placeholder="参数名，如：材质" style="max-width:150px;" value="材质"><input placeholder="值" value="42CrMo 锻件"><button class="btn sm gray" type="button">删除</button></div>
+      <div class="hint" style="margin-top:6px;"><span style="color:#2563eb;cursor:pointer;text-decoration:underline;" onclick="alert('原型演示：新增一行规格参数')">＋ 增加一行</span> · 这些参数会在供应商上传、质检详情、合同明细里展示，用来区分同名不同规格</div>
+    </div></div>
+    <div class="form-row"><label>版本号 <span class="req">*</span></label><div class="ctl"><input value="v1" style="max-width:100px;"><div class="hint">首次建档为 v1；修改规格参数生成新版本，旧版本保留但不可再被新单据选用</div></div></div>
+    <div class="form-row"><label>单位</label><div class="ctl"><select><option>件</option><option>套</option><option>台</option><option>吨</option></select></div></div>
+    <div class="form-row"><label>图纸 / 规格文件</label><div class="ctl"><div class="upload-zone" style="padding:14px;">＋ 上传 PDF / DWG / Excel（选填，可多个）</div></div></div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-add-product')">取消</button>
+      <button class="btn" onclick="alert('原型演示：配置创建成功，编码 CP-001-L16-HD 已入库；该族字段模板自动适用');closeModal('m-add-product')">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-add-role">
+  <div class="modal">
+    <h3>新建角色</h3>
+    <div class="msub">自定义角色可新增、可删除；权限先复制一个现有角色，再按需勾选调整</div>
+    <div class="form-row"><label>角色名称 <span class="req">*</span></label><div class="ctl"><input id="new-role-name" placeholder="如：跟单员 / 单证员 / 财务"><div class="hint">名称不可与现有角色重复（支持中文）</div></div></div>
+    <div class="form-row"><label>复制权限自</label><div class="ctl"><select id="new-role-copy"><option>销售（只看自己的询价单）</option><option>采购员（询价处理 + 供应商查看）</option><option>报价员（仅报价）</option><option>空白（不给任何权限）</option></select><div class="hint">先复制再微调，比从零勾几十个权限码快得多</div></div></div>
+    <div class="form-row"><label>备注</label><div class="ctl"><input placeholder="选填：这个角色负责什么"></div></div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-add-role')">取消</button>
+      <button class="btn" onclick="createRole()">创建角色</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-del-role">
+  <div class="modal">
+    <h3>删除角色</h3>
+    <div class="msub">删除后该角色下的人员会同步失去这套权限</div>
+    <div id="del-role-text" class="note" style="border-color:#f3c6c6;background:#fef6f6;color:#991b1b;"></div>
+    <div class="note blue">
+      确认后在<b>同一事务</b>内完成三件事：① 删除角色及其权限关联；② 解除「用户-角色」关联；③ 无任何角色的用户置为「待分配角色」并禁止登录。
+      操作写入审计日志，事后可查是谁在什么时候删的、影响了哪些人。
+    </div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-del-role')">取消</button>
+      <button class="btn red" onclick="confirmDelRole()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-versions">
+  <div class="modal wide">
+    <h3 id="ver-title">版本历史</h3>
+    <div class="msub" id="ver-sub">每次提交生成新版本，历史只读不可覆盖；页面与下游角色只认「当前有效版本」</div>
+    <table class="ver-row" id="ver-cost-tbl">
+      <tr><th style="width:70px;">版本</th><th style="width:150px;">提交时间</th><th style="width:110px;">提交人</th><th>文件与说明</th><th style="width:90px;">状态</th><th style="width:100px;">操作</th></tr>
+      <tr class="ver-cur"><td><b>v3</b></td><td>2026-11-11 16:20</td><td>刘昊</td><td><span class="attach">成本核算表-v3.xlsx</span> <span style="color:#8a98ac;font-size:12px;">供应商二次还价，单价下调 1.8%</span></td><td><span class="badge b-green">当前有效</span></td><td><button class="btn sm plain">查看</button></td></tr>
+      <tr><td>v2</td><td>2026-11-11 11:35</td><td>刘昊</td><td><span class="attach">成本核算表-v2.xlsx</span> <span style="color:#8a98ac;font-size:12px;">更换供应商报价</span></td><td><span class="badge b-gray">历史</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm plain">对比</button></td></tr>
+      <tr><td>v1</td><td>2026-11-10 17:02</td><td>刘昊</td><td><span class="attach">成本核算表-v1.xlsx</span> <span style="color:#8a98ac;font-size:12px;">首次核算</span></td><td><span class="badge b-gray">历史</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm plain">对比</button></td></tr>
+    </table>
+    <table class="ver-row hidden" id="ver-quote-tbl">
+      <tr><th style="width:70px;">版本</th><th style="width:150px;">提交时间</th><th style="width:110px;">提交人</th><th>文件与说明</th><th style="width:90px;">状态</th><th style="width:100px;">操作</th></tr>
+      <tr class="ver-cur"><td><b>v2</b></td><td>2026-11-11 18:10</td><td>周洁</td><td><span class="attach">对外报价单-v2.pdf</span> <span style="color:#8a98ac;font-size:12px;">老板确认后调价，整车上调 3%</span></td><td><span class="badge b-green">当前有效</span></td><td><button class="btn sm plain">查看</button></td></tr>
+      <tr><td>v1</td><td>2026-11-11 09:40</td><td>周洁</td><td><span class="attach">对外报价单-v1.pdf</span> <span style="color:#8a98ac;font-size:12px;">首次报价（已被替代）</span></td><td><span class="badge b-gray">历史</span></td><td><button class="btn sm plain">查看</button> <button class="btn sm plain">对比</button></td></tr>
+    </table>
+    <div class="note" style="margin-top:14px;">版本号只增不减：撤回不会删除已提交的版本，只把「当前有效」标记移到上一版或回到草稿。<b>对比</b>用于查这次到底改了什么，避免"改了哪版说不清"。</div>
+    <div class="modal-foot"><button class="btn gray" onclick="closeModal('m-versions')">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="m-dingtest">
+  <div class="modal">
+    <h3>发送测试消息</h3>
+    <div class="msub">测试消息只发给当前登录管理员本人，不提供也不能指定其他接收人</div>
+    <table style="margin-bottom:14px;">
+      <tr><th style="width:130px;">目标接收人</th><td><b>张伟</b> <span class="badge b-blue">当前登录 · 管理员</span></td></tr>
+      <tr><th>钉钉绑定手机号</th><td>138****6254 <span style="font-size:12px;color:#98a2b3;">用于换取 userid</span></td></tr>
+      <tr><th>钉钉 userid</th><td><code>manager_zhangwei</code> <span class="badge b-green">已绑定</span></td></tr>
+      <tr><th>发送渠道</th><td>钉钉企业内部应用 · AgentId 5136179714</td></tr>
+    </table>
+    <div style="font-size:13px;color:#475467;margin-bottom:6px;">消息内容预览（一期为 markdown 纯文本，不带跳转按钮）</div>
+    <div style="background:#f8fafc;border:1px solid #e5e8ef;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.9;color:#475467;white-space:pre-line;">【聚途 · 通知渠道测试】
+发送人：张伟（管理员）
+时间：2026-11-12 11:24
+渠道：钉钉企业内部应用
+说明：这是一条测试消息，收到即表示通道配置正确。无需回复，无需点击任何链接。</div>
+    <div id="dingtest-result" style="display:none;margin-top:12px;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.9;"></div>
+    <div class="modal-foot">
+      <button class="btn gray" onclick="closeModal('m-dingtest')">关闭</button>
+      <button class="btn" id="dingtest-btn" onclick="sendChannelTest()">发送</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 模块与页面配置 ================= */
+const ROLE_NAMES = { supplier:'供应商', inspector:'质检员', sales:'销售', purchaser:'采购员', quoter:'报价员', boss:'老板', admin:'管理员' };
+const MODULES = [
+  { id:'qc', name:'质检工作台', pages:[
+      { id:'qc-mine',   name:'我的质检资料', roles:['supplier'] },
+      { id:'qc-review', name:'质检审核队列', roles:['inspector'] },
+      { id:'qc-detail', name:'资料审核详情', roles:['inspector'] }
+  ]},
+  { id:'inq', name:'询价工作台', pages:[
+      { id:'inq-sales',    name:'我的询价单', roles:['sales'] },
+      { id:'inq-purchase', name:'询价单处理', roles:['purchaser'] },
+      { id:'inq-quote',    name:'报价管理',   roles:['quoter'] },
+      { id:'inq-all',      name:'询价总览',   roles:['boss'] }
+  ]},
+  { id:'sup', name:'供应商工作台', pages:[
+      { id:'sup-list', name:'供应商档案', roles:['purchaser','admin'] },
+      { id:'sup-qc',   name:'供应商质检记录', roles:['purchaser','admin'] }
+  ]},
+  { id:'adm', name:'管理后台', pages:[
+      { id:'adm-user',     name:'用户管理', roles:['admin'] },
+      { id:'adm-product',  name:'产品类型配置', roles:['admin'] },
+      { id:'adm-qcfield',  name:'质检资料字段配置', roles:['admin'] },
+      { id:'adm-role',     name:'角色与按钮权限', roles:['admin'] },
+      { id:'adm-channel',  name:'通知渠道配置', roles:['admin'] },
+      { id:'adm-receiver', name:'通知节点接收人', roles:['admin'] },
+      { id:'adm-notify',   name:'通知场景与模板', roles:['admin'] },
+      { id:'adm-queue',    name:'通知发送队列', roles:['admin'] }
+  ]},
+  { id:'msg', name:'消息', pages:[
+      { id:'msg-center', name:'消息中心', roles:['supplier','inspector','sales','purchaser','quoter','boss','admin'] }
+  ]},
+  { id:'help', name:'说明', pages:[
+      { id:'guide', name:'原型说明 · 状态流转', roles:['supplier','inspector','sales','purchaser','quoter','boss','admin'] }
+  ]}
+];
+
+/* 老板可见全部页面 */
+function pageVisible(page, role){
+  if(role==='boss') return true;
+  return page.roles.includes(role);
+}
+
+let currentRole = 'supplier';
+
+function renderNav(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  MODULES.forEach(m=>{
+    const visible = m.pages.filter(p=>pageVisible(p, currentRole));
+    if(!visible.length) return;
+    const title = document.createElement('div');
+    title.className = 'mod';
+    title.textContent = m.name;
+    sb.appendChild(title);
+    visible.forEach(p=>{
+      const el = document.createElement('div');
+      el.className = 'nav-item';
+      el.dataset.page = p.id;
+      el.textContent = p.name;
+      el.onclick = ()=>go(p.id);
+      sb.appendChild(el);
+    });
+  });
+  // 默认进入第一个页面
+  const first = sb.querySelector('.nav-item');
+  if(first) go(first.dataset.page);
+}
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('page-'+id);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===id));
+  document.getElementById('main').scrollTop = 0;
+}
+
+function switchRole(role){
+  currentRole = role;
+  document.getElementById('cur-role-name').textContent = ROLE_NAMES[role];
+  renderNav();
+}
+
+/* ================= 登录 ================= */
+let pendingRole = 'supplier';
+function switchLoginTab(i){
+  document.querySelectorAll('.login-tabs div').forEach((d,idx)=>d.classList.toggle('active', idx===i));
+  document.getElementById('login-user').classList.toggle('hidden', i!==0);
+  document.getElementById('login-admin').classList.toggle('hidden', i!==1);
+}
+function pickRole(role){
+  pendingRole = role;
+  document.querySelectorAll('.demo-account span').forEach(s=>s.style.borderColor='#d6dae1');
+  event.target.style.borderColor = '#2563eb';
+  event.target.style.color = '#2563eb';
+}
+function doLogin(){ enterApp(pendingRole); }
+function doLoginAdmin(){ enterApp('admin'); }
+function enterApp(role){
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-app').classList.remove('hidden');
+  document.getElementById('role-select').value = role;
+  switchRole(role);
+}
+function logout(){
+  document.getElementById('screen-app').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+}
+
+/* ================= 弹窗 ================= */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+/* 产品字段配置：切换产品 */
+function switchProd(el, idx){
+  document.querySelectorAll('#prod-seg span').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  [0,1,2].forEach(i=>document.getElementById('pf-'+i).classList.toggle('hidden', i!==idx));
+}
+
+/* 版本历史：采购处理版本 / 报价版本 */
+function openVersions(kind){
+  const isQuote = kind === 'quote';
+  document.getElementById('ver-title').textContent = isQuote ? '报价版本历史 · XJ-2026-1109-02' : '处理版本历史 · XJ-2026-1109-02';
+  document.getElementById('ver-sub').textContent = isQuote
+    ? '报价可能因老板调价、客户还价、汇率变动多次提交；销售只看到当前有效版本'
+    : '采购可能因供应商多次报价而重复核算；每次提交生成新版本，历史只读';
+  document.getElementById('ver-cost-tbl').classList.toggle('hidden', isQuote);
+  document.getElementById('ver-quote-tbl').classList.toggle('hidden', !isQuote);
+  openModal('m-versions');
+}
+document.querySelectorAll('.modal-mask').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+/* 测试消息：只发给当前登录管理员本人 */
+function sendChannelTest(){
+  var btn = document.getElementById('dingtest-btn');
+  var box = document.getElementById('dingtest-result');
+  btn.disabled = true; btn.textContent = '发送中…';
+  box.style.display = 'block';
+  box.style.background = '#f8fafc'; box.style.border = '1px solid #e5e8ef'; box.style.color = '#475467';
+  box.innerHTML = '正在获取 access_token（缓存命中）并发送到 userid manager_zhangwei…';
+  setTimeout(function(){
+    btn.disabled = false; btn.textContent = '再发一条';
+    box.style.background = '#ecfdf3'; box.style.border = '1px solid #abefc6'; box.style.color = '#067647';
+    box.innerHTML = '<b>发送成功</b>　task_id：843172659021<br>'
+      + '回查 is_delivered：<b>true</b>（不只依赖 errcode 0）<br>'
+      + '已写入发送日志：scene_code=notify_test，接收人=张伟（当前登录管理员）<br>'
+      + '请查看手机钉钉「工作」页签，消息约 1 秒内到达。';
+    document.getElementById('dingtest-last').textContent = '最近测试：2026-11-12 11:24 成功（仅发给当前登录管理员）';
+  }, 900);
+}
+
+function switchUserTab(v){
+  const isSup = v==='sup';
+  document.getElementById('tbl-sup').classList.toggle('hidden', !isSup);
+  document.getElementById('tbl-inner').classList.toggle('hidden', isSup);
+  document.getElementById('btn-add-sup').classList.toggle('hidden', !isSup);
+  document.getElementById('btn-add-inner').classList.toggle('hidden', isSup);
+}
+
+/* 初始化 */
+renderNav();
+/* ================= 产品与字段配置：左侧列表切换 ================= */
+function switchFamily(el, id){
+  document.querySelectorAll('#prod-family-list .pl-item').forEach(function(x){ x.classList.remove('on'); });
+  el.classList.add('on');
+  ['fam-cam','fam-shoe','fam-axle','fam-susp','fam-brake'].forEach(function(k){
+    var d = document.getElementById(k); if(d) d.classList.toggle('hidden', k !== id);
+  });
+}
+function switchQcFamily(el, id){
+  var wrap = el.closest('.picker-l');
+  wrap.querySelectorAll('.pl-item').forEach(function(x){ x.classList.remove('on'); });
+  el.classList.add('on');
+  ['qf-cam','qf-shoe','qf-axle','qf-susp','qf-brake','qf-valve'].forEach(function(k){
+    var d = document.getElementById(k); if(d) d.classList.toggle('hidden', k !== id);
+  });
+}
+function fillInqName(){
+  document.getElementById('inq-name').value = '客户询价单-20261111';
+}
+
+/* ================= 角色与按钮权限 ================= */
+var PERM_TREE = [
+  { code:'qc', name:'质检工作台', pages:[
+    { name:'我的质检资料（供应商）', btns:[['qc.doc:list','查看'],['qc.doc:create','新建/上传'],['qc.doc:edit','编辑'],['qc.doc:delete','删除'],['qc.doc:submit','提交'],['qc.doc:withdraw','撤回']] },
+    { name:'质检审核队列（质检员）', btns:[['qc:list','查看队列'],['qc:claim','领取任务'],['qc:release','退回公共池'],['qc:audit','提交审核结论']] }
+  ]},
+  { code:'inquiry', name:'询价工作台', pages:[
+    { name:'询价单', btns:[
+      ['inquiry:list','查看列表'],['inquiry:create','新建询价单'],['inquiry:withdraw','撤回'],
+      ['inquiry:claim','领取任务'],['inquiry:handle:submit','提交处理附件'],['inquiry:handle:revoke','撤回处理'],
+      ['inquiry:handle:release','退回公共池'],['inquiry:cost:view','查看成本附件'],
+      ['inquiry:quote:submit','上传报价'],['inquiry:version:view','查看版本'],['inquiry:export','导出']
+    ]}
+  ]},
+  { code:'supplier', name:'供应商工作台', pages:[
+    { name:'供应商档案', btns:[['supplier:list','查看列表'],['supplier:view','查看档案'],['supplier:qc:view','查看质检记录'],['supplier:export','导出']] }
+  ]},
+  { code:'admin', name:'管理后台', pages:[
+    { name:'用户管理', btns:[['admin:user:list','查看'],['admin:user:create','新建账号'],['admin:user:import','Excel 导入'],['admin:user:reset','重置密码']] },
+    { name:'产品配置', btns:[['admin:product:edit','新增/编辑'],['admin:product:import','导入']] },
+    { name:'质检字段配置', btns:[['admin:qcfield:edit','编辑字段'],['admin:qcfield:copy','复制配置']] },
+    { name:'角色与权限', btns:[['admin:role:list','查看'],['admin:role:create','新建角色'],['admin:role:delete','删除角色'],['admin:perm:edit','修改权限']] },
+    { name:'通知配置', btns:[['admin:channel:edit','渠道凭证'],['admin:channel:test','测试发送'],['admin:receiver:edit','接收人配置'],['admin:tpl:edit','消息模板']] }
+  ]}
+];
+
+var ALL_PERMS = [];
+PERM_TREE.forEach(function(m){ m.pages.forEach(function(p){ p.btns.forEach(function(b){ ALL_PERMS.push(b[0]); }); }); });
+
+var ROLE_CFG = [
+  { code:'supplier',  name:'供应商', builtin:true,  users:12, perms:['qc.doc:list','qc.doc:create','qc.doc:edit','qc.doc:delete','qc.doc:submit','qc.doc:withdraw'] },
+  { code:'inspector', name:'质检员', builtin:true,  users:5,  perms:['qc:list','qc:claim','qc:release','qc:audit'] },
+  { code:'sales',     name:'销售',   builtin:true,  users:8,  perms:['inquiry:list','inquiry:create','inquiry:withdraw','inquiry:version:view'] },
+  { code:'purchaser', name:'采购员', builtin:true,  users:3,  perms:['inquiry:list','inquiry:claim','inquiry:handle:submit','inquiry:handle:revoke','inquiry:handle:release','inquiry:cost:view','inquiry:version:view','supplier:list','supplier:view','supplier:qc:view'] },
+  { code:'quoter',    name:'报价员', builtin:true,  users:2,  perms:['inquiry:list','inquiry:quote:submit','inquiry:cost:view','inquiry:version:view'] },
+  { code:'boss',      name:'老板',   builtin:true,  users:1,  perms:ALL_PERMS.slice(), fixed:true },
+  { code:'admin',     name:'管理员', builtin:true,  users:2,  perms:ALL_PERMS.slice() },
+  { code:'merch',     name:'跟单员', builtin:false, users:1,  perms:['inquiry:list','inquiry:version:view','supplier:list','supplier:view'] }
+];
+var currentRoleCfg = 'purchaser';
+var pendingDelRole = null;
+
+function renderRoleList(){
+  var box = document.getElementById('role-list'); if(!box) return;
+  box.innerHTML = '';
+  ROLE_CFG.forEach(function(r){
+    var d = document.createElement('div');
+    d.className = 'pl-item' + (r.code === currentRoleCfg ? ' on' : '');
+    d.innerHTML = '<div class="t"><span>' + r.name + '</span>' +
+      (r.builtin ? '<span class="badge b-gray">内置</span>' : '<span class="badge b-blue">自定义</span>') +
+      '</div><div class="s">' + r.users + ' 名用户 · ' + (r.builtin ? '不可删除' : '可删除') + '</div>';
+    d.onclick = function(){ currentRoleCfg = r.code; renderRoleList(); renderRoleDetail(); };
+    box.appendChild(d);
+  });
+}
+
+function renderRoleDetail(){
+  var role = ROLE_CFG.find(function(r){ return r.code === currentRoleCfg; });
+  if(!role) return;
+  var hd = document.getElementById('role-hd');
+  hd.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+      '<div><b style="font-size:15px;">' + role.name + '</b> ' +
+      (role.builtin ? '<span class="badge b-gray">内置角色</span>' : '<span class="badge b-blue">自定义角色</span>') +
+      ' <span style="font-size:12px;color:#8a94a6;">' + role.users + ' 名用户</span></div>' +
+      (role.builtin
+        ? '<span style="font-size:12px;color:#98a2b3;">内置角色不可删除</span>'
+        : '<button class="btn sm red" onclick="openDelRole()">删除角色</button>') +
+    '</div>' +
+    (role.fixed ? '<div class="note blue" style="margin-top:10px;">老板为超级管理员，固定拥有全部权限，不可修改、不可删除。</div>' : '');
+
+  var box = document.getElementById('perm-tree');
+  var html = '';
+  PERM_TREE.forEach(function(m){
+    var checked = m.pages.every(function(p){ return p.btns.every(function(b){ return role.perms.indexOf(b[0]) >= 0; }); });
+    html += '<div class="perm-node"><div class="perm-node-hd"><span>' +
+      '<label style="display:flex;align-items:center;gap:7px;"><input type="checkbox" ' + (checked?'checked':'') +
+      (role.fixed?' disabled':'') + ' onchange="toggleModulePerm(\'' + m.code + '\', this.checked)"> ' + m.name + '</label></span>' +
+      '<span style="font-weight:400;font-size:12px;color:#98a2b3;">' + m.pages.length + ' 个页面</span></div>';
+    m.pages.forEach(function(p){
+      html += '<div class="perm-page"><div class="pt">' + p.name + '</div><div class="perm-btns">';
+      p.btns.forEach(function(b){
+        html += '<label><input type="checkbox" data-code="' + b[0] + '" ' +
+          (role.perms.indexOf(b[0]) >= 0 ? 'checked' : '') + (role.fixed?' disabled':'') + '> ' +
+          b[1] + ' <code>' + b[0] + '</code></label>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  document.getElementById('role-tip').textContent = '共 ' + ALL_PERMS.length + ' 个权限码，当前已勾选 ' + role.perms.length + ' 个';
+}
+
+function toggleModulePerm(moduleCode, on){
+  var m = PERM_TREE.find(function(x){ return x.code === moduleCode; });
+  m.pages.forEach(function(p){ p.btns.forEach(function(b){
+    var el = document.querySelector('input[data-code="' + b[0] + '"]');
+    if(el && !el.disabled) el.checked = on;
+  });});
+}
+
+function collectPerms(){
+  var arr = [];
+  document.querySelectorAll('#perm-tree input[data-code]').forEach(function(el){
+    if(el.checked) arr.push(el.getAttribute('data-code'));
+  });
+  return arr;
+}
+
+function saveRole(){
+  var role = ROLE_CFG.find(function(r){ return r.code === currentRoleCfg; });
+  if(role.fixed){ alert('老板为超级管理员，权限固定不可修改'); return; }
+  role.perms = collectPerms();
+  document.getElementById('role-tip').textContent = '共 ' + ALL_PERMS.length + ' 个权限码，当前已勾选 ' + role.perms.length + ' 个';
+  alert('「' + role.name + '」权限已保存，共 ' + role.perms.length + ' 个权限码生效。\\n前端按权限码隐藏按钮，后端接口同步校验；已登录用户下一次请求即生效。');
+}
+
+function resetRole(){
+  var role = ROLE_CFG.find(function(r){ return r.code === currentRoleCfg; });
+  if(role.code === 'purchaser' && !role.builtin){ /* noop */ }
+  renderRoleDetail();
+  alert('已恢复为保存前的权限配置（未保存的勾选已丢弃）');
+}
+
+function openDelRole(){
+  var role = ROLE_CFG.find(function(r){ return r.code === currentRoleCfg; });
+  pendingDelRole = role.code;
+  document.getElementById('del-role-text').innerHTML =
+    '即将删除角色「<b>' + role.name + '</b>」，该角色下有 <b>' + role.users + ' 名用户</b>。' +
+    '删除后他们将失去这套权限' + (role.users > 0 ? '，其中<b>没有其他角色的人将变为「待分配角色」并暂时无法登录</b>。' : '。');
+  openModal('m-del-role');
+}
+
+function confirmDelRole(){
+  var role = ROLE_CFG.find(function(r){ return r.code === pendingDelRole; });
+  if(!role) return;
+  if(role.builtin){ alert('内置角色不可删除'); return; }
+  ROLE_CFG = ROLE_CFG.filter(function(r){ return r.code !== role.code; });
+  currentRoleCfg = 'purchaser';
+  closeModal('m-del-role');
+  renderRoleList(); renderRoleDetail();
+  alert('角色「' + role.name + '」已删除：' + role.users + ' 名用户已解除该角色' +
+    (role.users > 0 ? '，无其他角色者已置为「待分配角色」并禁止登录' : '') + '。操作已记审计日志。');
+}
+
+function createRole(){
+  var name = (document.getElementById('new-role-name').value || '').trim();
+  if(!name){ alert('请填写角色名称'); return; }
+  if(ROLE_CFG.some(function(r){ return r.name === name; })){ alert('角色名称已存在，请换一个'); return; }
+  var copySel = document.getElementById('new-role-copy').value;
+  var base = 'sales';
+  if(copySel.indexOf('采购员') === 0) base = 'purchaser';
+  if(copySel.indexOf('报价员') === 0) base = 'quoter';
+  if(copySel.indexOf('空白') === 0) base = null;
+  var src = base ? ROLE_CFG.find(function(r){ return r.code === base; }) : null;
+  var code = 'custom_' + Date.now();
+  ROLE_CFG.push({ code:code, name:name, builtin:false, users:0, perms: src ? src.perms.slice() : [] });
+  currentRoleCfg = code;
+  closeModal('m-add-role');
+  document.getElementById('new-role-name').value = '';
+  renderRoleList(); renderRoleDetail();
+  alert('角色「' + name + '」已创建' + (src ? '，已复制「' + src.name + '」的权限' : '，暂无任何权限') + '。可在右侧继续勾选，保存后生效。');
+}
+
+/* ================= 通知场景与消息模板 ================= */
+var SCENE_VARS = [
+  ['contract_no','合同号'],['supplier','供应商'],['product','产品与配置'],['batch','批次号'],
+  ['result','审核结论'],['reason','退回原因'],['operator','操作人'],['time','时间'],
+  ['inquiry_no','询价单号'],['inquiry_name','询价单名称'],['submitter','提交人'],['task_count','任务数']
+];
+var SAMPLE = {
+  contract_no:'BYF-2026-1103', supplier:'山东梁山挂车配件厂', product:'凸轮轴 CP-001-L16',
+  batch:'2', result:'部分退回', reason:'尺寸公差超差（±0.8mm，要求 ±0.5mm）',
+  operator:'王芳', time:'2026-11-13 10:20', inquiry_no:'2026-11-11 澳洲客户-13米仓栏',
+  inquiry_name:'客户询价单-20261111', submitter:'Eric Chen', task_count:'3'
+};
+var SCENES = [
+  { code:'qc.submitted', name:'质检资料提交（进池）', ch:{ding:true,wx:false,inbox:true},
+    title:'新质检资料待领取',
+    body:'**新质检资料待领取**\n\n合同号：{{contract_no}}\n供应商：{{supplier}}\n产品：{{product}}（批次 {{batch}}）\n提交人：{{submitter}}\n提交时间：{{time}}\n\n请到聚途质检工作台领取任务。' },
+  { code:'qc.claimed', name:'质检任务被领取', ch:{ding:true,wx:false,inbox:true},
+    title:'任务已领取',
+    body:'你已领取 **{{contract_no}}** 的质检任务（{{product}} · 批次 {{batch}}）。\n领取时间：{{time}}\n请在 4 小时内完成审核，超时将自动释放回公共池。' },
+  { code:'qc.approved', name:'质检审核通过', ch:{ding:false,wx:true,inbox:true},
+    title:'质检审核通过',
+    body:'合同号 {{contract_no}} 的质检资料已审核通过。\n产品：{{product}}（批次 {{batch}}）\n审核人：{{operator}}\n审核时间：{{time}}' },
+  { code:'qc.rejected', name:'质检审核退回', ch:{ding:false,wx:true,inbox:true},
+    title:'质检资料被退回',
+    body:'合同号 {{contract_no}} 的质检资料被退回。\n产品：{{product}}（批次 {{batch}}）\n退回原因：{{reason}}\n审核人：{{operator}} · {{time}}\n\n请修改后重新提交。' },
+  { code:'qc.released', name:'质检任务超时释放', ch:{ding:true,wx:false,inbox:true},
+    title:'任务已释放回公共池',
+    body:'你领取的 **{{contract_no}}** 质检任务（{{product}} · 批次 {{batch}}）已超时，系统已释放回公共池。\n释放时间：{{time}}' },
+  { code:'inq.submitted', name:'询价单提交', ch:{ding:true,wx:false,inbox:true},
+    title:'新询价单待处理',
+    body:'**新询价单待处理**\n\n单号：{{inquiry_no}}\n名称：{{inquiry_name}}\n提交人：{{submitter}}\n提交时间：{{time}}\n\n请到聚途询价工作台领取任务。' },
+  { code:'inq.handled', name:'采购处理完成', ch:{ding:true,wx:false,inbox:true},
+    title:'询价单待报价',
+    body:'单号 {{inquiry_no}}（{{inquiry_name}}）已完成采购处理，等待报价。\n处理人：{{operator}} · {{time}}' },
+  { code:'inq.quoted', name:'报价完成', ch:{ding:true,wx:false,inbox:true},
+    title:'报价已完成',
+    body:'单号 {{inquiry_no}}（{{inquiry_name}}）已完成报价。\n报价人：{{operator}} · {{time}}\n请到聚途查看报价附件。' },
+  { code:'task.backlog', name:'公共池积压提醒', ch:{ding:true,wx:false,inbox:true},
+    title:'公共池积压提醒',
+    body:'当前公共池有 **{{task_count}}** 个任务待领取，已超过 2 小时未处理。\n时间：{{time}}\n请安排人员处理。' }
+];
+var currentScene = 'qc.submitted';
+
+function renderSceneList(){
+  var box = document.getElementById('scene-list'); if(!box) return;
+  box.innerHTML = '';
+  SCENES.forEach(function(s){
+    var d = document.createElement('div');
+    d.className = 'pl-item' + (s.code === currentScene ? ' on' : '');
+    var chs = [];
+    if(s.ch.ding) chs.push('钉钉');
+    if(s.ch.wx) chs.push('公众号');
+    if(s.ch.inbox) chs.push('站内');
+    d.innerHTML = '<div class="t"><span>' + s.name + '</span><span class="badge b-green">已启用</span></div>' +
+      '<div class="s">' + chs.join(' / ') + '</div>';
+    d.onclick = function(){ selectScene(s.code); };
+    box.appendChild(d);
+  });
+}
+
+function selectScene(code){
+  currentScene = code;
+  var s = SCENES.find(function(x){ return x.code === code; });
+  document.getElementById('scene-hd').innerHTML =
+    '<div><b style="font-size:15px;">' + s.name + '</b> <span class="badge b-gray">' + s.code + '</span></div>' +
+    '<div style="font-size:12px;color:#8a94a6;margin-top:4px;">接收人规则在「通知节点接收人」页配置；这里只管渠道与文案</div>';
+  document.getElementById('ch-ding').checked = !!s.ch.ding;
+  document.getElementById('ch-wx').checked = !!s.ch.wx;
+  document.getElementById('ch-inbox').checked = !!s.ch.inbox;
+  document.getElementById('tpl-title').value = s.title;
+  document.getElementById('tpl-body').value = s.body;
+  renderSceneList();
+  renderVarChips();
+  updateTplPreview();
+}
+
+function renderVarChips(){
+  var box = document.getElementById('var-chips');
+  box.innerHTML = SCENE_VARS.map(function(v){
+    return '<span class="var-chip" onclick="insertVar(\'' + v[0] + '\')">{{' + v[0] + '}} · ' + v[1] + '</span>';
+  }).join('');
+}
+
+function insertVar(name){
+  var ta = document.getElementById('tpl-body');
+  var token = '{{' + name + '}}';
+  var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
+  ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = start + token.length;
+  updateTplPreview();
+}
+
+function updateTplPreview(){
+  var body = document.getElementById('tpl-body').value;
+  var html = body.replace(/\{\{(\w+)\}\}/g, function(m, k){
+    return SAMPLE[k] !== undefined ? SAMPLE[k] : '<span style="color:#dc2626;">[未知变量 ' + k + ']</span>';
+  });
+  document.getElementById('tpl-prev').innerHTML = html.replace(/\n/g, '<br>');
+  document.getElementById('tpl-count').textContent = body.length + ' 字符';
+}
+
+function saveTpl(){
+  var title = document.getElementById('tpl-title').value.trim();
+  var body = document.getElementById('tpl-body').value;
+  if(!title){ alert('标题不能为空'); return; }
+  if(!body.trim()){ alert('正文不能为空'); return; }
+  if(title.length > 64){ alert('标题超过 64 字符，请精简'); return; }
+  if(body.length > 5000){ alert('正文超过 5000 字符'); return; }
+  var bad = [];
+  body.replace(/\{\{(\w+)\}\}/g, function(m, k){ if(SAMPLE[k] === undefined && bad.indexOf(k) < 0) bad.push(k); return m; });
+  if(bad.length){ alert('以下变量不存在，请从下方清单选择：' + bad.join('、')); return; }
+  var s = SCENES.find(function(x){ return x.code === currentScene; });
+  s.title = title; s.body = body;
+  /* 站内信为强制副本：无论界面如何，保存时恒为 true */
+  s.ch = { ding: document.getElementById('ch-ding').checked, wx: document.getElementById('ch-wx').checked, inbox: true };
+  renderSceneList(); selectScene(currentScene);
+  alert('「' + s.name + '」模板已保存（新版本），并已向当前登录管理员本人的钉钉发送一条测试消息。\n测试消息只发本人，不打扰其他人。');
+}
+
+function resetTpl(){
+  alert('已恢复为系统内置默认文案（保存后生效）。历史已发送消息不受影响。');
+}
+
+/* ============ 通知发送队列：勾选与手动推送 ============ */
+function pushBoxes(){
+  return Array.prototype.slice.call(document.querySelectorAll('#push-tbody input[type=checkbox]'));
+}
+
+function pushCount(){
+  return pushBoxes().filter(function(c){ return c.checked; }).length;
+}
+
+function updPushBar(){
+  var n = pushCount();
+  var btn = document.getElementById('btn-push');
+  if(btn){
+    btn.textContent = n ? ('手动推送（' + n + '）') : '手动推送';
+    btn.disabled = (n === 0);
+  }
+  var all = document.getElementById('push-all');
+  if(all){ all.checked = (n > 0 && n === pushBoxes().length); }
+}
+
+function togglePushAll(el){
+  pushBoxes().forEach(function(c){ c.checked = el.checked; });
+  updPushBar();
+}
+
+function openPushModal(){
+  var n = pushCount();
+  if(!n){ return; }
+  document.getElementById('pm-count').textContent = n;
+  document.getElementById('pm-over').textContent = n;
+  document.getElementById('pm-sec').textContent = n;   /* 1 条/秒 → 秒数 = 条数 */
+  document.getElementById('pm-ok').checked = false;
+  document.getElementById('pm-submit').disabled = true;
+  openModal('m-push');
+}
+
+function pmAgree(el){
+  document.getElementById('pm-submit').disabled = !el.checked;
+}
+
+function doManualPush(){
+  var n = pushCount();
+  closeModal('m-push');
+  alert('原型演示：' + n + ' 条已加入发送队列\n\n'
+      + '· 全平台 1 条/秒串行发送，预计 ' + n + ' 秒发完\n'
+      + '· 每条记录 is_manual=1、操作人（当前登录管理员）、推送时间\n'
+      + '· 整批写一条审计日志\n\n'
+      + '注意提示文案是「已加入发送队列」，不是「发送成功」——入队不等于送达。');
+  pushBoxes().forEach(function(c){ c.checked = false; });
+  var all = document.getElementById('push-all'); if(all){ all.checked = false; }
+  updPushBar();
+}
+
+/* ============ 消息中心 ============ */
+var MSGS = [
+  { time:'11-16 10:41', type:'质检', ref:'BYF-2026-1112', ding:'超限未发', read:false,
+    title:'合同 BYF-2026-1112 有 1 个产品被退回',
+    body:'供应商：山东梁山挂车配件厂\n合同号：BYF-2026-1112\n产品：蹄铁 · 加宽 220mm · 批次 1\n\n退回原因：硬度检测报告图片模糊，无法辨认检测值与检测日期，请重新上传清晰扫描件。\n\n处理人：王芳（质检员）\n时间：2026-11-16 10:41\n\n请登录平台重新提交该产品的资料。' },
+  { time:'11-16 10:40', type:'质检', ref:'BYF-2026-1116', ding:'已送达', read:false,
+    title:'新资料待领取：合同 BYF-2026-1116',
+    body:'供应商：河北宏远专用车\n合同号：BYF-2026-1116\n产品数：2 个\n公共池当前共 4 单待领取。\n\n请到「质检审核队列」领取处理，领取后其他人只能只读查看。' },
+  { time:'11-16 10:39', type:'询价', ref:'BYF-询价-1116-03', ding:'已送达', read:false,
+    title:'新询价待处理：BYF-询价-1116-03',
+    body:'询价单号：BYF-询价-1116-03\n询价单名称：中东客户 40 台仓栅车询价\n提交人：陈静（销售）\n附件：2 个\n\n请到「询价单处理」领取任务并上传处理附件。' },
+  { time:'11-16 10:38', type:'询价', ref:'BYF-2026-1116-02', ding:'已送达', read:false,
+    title:'询价 BYF-2026-1116-02 已报价',
+    body:'询价单号：BYF-2026-1116-02\n询价单名称：东南亚客户 20 台低平板\n报价版本：v2（最新）\n\n报价已完成，请到「我的询价单」查看报价附件。' },
+  { time:'11-16 10:36', type:'质检', ref:'BYF-2026-1108', ding:'未绑定', read:false,
+    title:'任务已释放回公共池（合同 BYF-2026-1108）',
+    body:'合同号：BYF-2026-1108\n原领取人：赵敏\n领取时间：2026-11-16 06:31\n释放原因：超过 4 小时未提交，系统自动退回公共池。\n\n任务现已可被其他质检员领取。' },
+  { time:'11-16 09:20', type:'系统', ref:'—', ding:'已送达', read:true,
+    title:'公共池积压 12 单，最长等待 3.2 小时',
+    body:'质检公共池当前积压 12 单，最长等待 3.2 小时，已超过 2 小时预警线。\n\n建议安排质检员尽快领取处理，避免供应商等待过久。\n\n接收人：老板、运营经理（按节点配置）' }
+];
+
+function msgStat(){
+  var unread = MSGS.filter(function(m){ return !m.read; }).length;
+  var today = MSGS.length;
+  var qc = MSGS.filter(function(m){ return m.type === '质检'; }).length;
+  var inq = MSGS.filter(function(m){ return m.type === '询价'; }).length;
+  var set = function(id, v){ var el = document.getElementById(id); if(el){ el.textContent = v; } };
+  set('msg-unread', unread); set('msg-today', today); set('msg-qc', qc); set('msg-inq', inq);
+  var bell = document.getElementById('bell-num');
+  if(bell){ bell.textContent = unread; bell.style.display = unread ? 'block' : 'none'; }
+}
+
+function renderMsgList(){
+  var box = document.getElementById('msg-tbody'); if(!box) return;
+  var f = document.getElementById('msg-filter');
+  var v = f ? f.value : 'all';
+  var rows = MSGS.filter(function(m){
+    if(v === 'all') return true;
+    if(v === 'unread') return !m.read;
+    return m.type === v;
+  });
+  var badge = { '质检':'b-blue', '询价':'b-purple', '系统':'b-gray' };
+  var dingBadge = { '已送达':'b-green', '超限未发':'b-red', '未绑定':'b-orange', '失败':'b-red' };
+  box.innerHTML = rows.map(function(m){
+    var i = MSGS.indexOf(m);
+    return '<tr class="msg-row">'
+      + '<td style="color:#98a2b3;white-space:nowrap;">' + m.time + '</td>'
+      + '<td class="' + (m.read ? '' : 'msg-unread') + '">' + (m.read ? '' : '<span class="msg-dot"></span>') + m.title + '</td>'
+      + '<td><span class="badge ' + (badge[m.type]||'b-gray') + '">' + m.type + '</span></td>'
+      + '<td>' + (m.ref === '—' ? '<span style="color:#98a2b3;">—</span>' : m.ref) + '</td>'
+      + '<td><span class="badge ' + (dingBadge[m.ding]||'b-gray') + '">' + m.ding + '</span></td>'
+      + '<td><button class="btn sm plain" onclick="openMsg(' + i + ')">查看</button></td>'
+      + '</tr>';
+  }).join('');
+  if(!rows.length){
+    box.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#98a2b3;padding:26px;">没有符合条件的消息</td></tr>';
+  }
+  msgStat();
+}
+
+function openMsg(i){
+  var m = MSGS[i]; if(!m) return;
+  m.read = true;
+  document.getElementById('msg-hd-title').textContent = m.title;
+  document.getElementById('msg-hd-sub').textContent = m.time + ' · ' + m.type + ' · 关联单据 ' + m.ref;
+  document.getElementById('msg-hd-body').textContent = m.body;
+  document.getElementById('msg-hd-note').innerHTML = '钉钉投递状态：<b>' + m.ding + '</b>。'
+    + (m.ding === '已送达' ? '手机端与这里内容完全一致。' : '手机没收到也不影响你已经看到这条消息——这正是站内信存在的意义。')
+    + '<br>站内信不占钉钉月度额度、不受 1 条/秒限速、不受免打扰时段限制。';
+  openModal('m-msg');
+  renderMsgList();
+}
+
+function readAllMsg(){
+  MSGS.forEach(function(m){ m.read = true; });
+  renderMsgList();
+  alert('原型演示：全部消息已标记为已读，铃铛未读数清零（后端为 POST /messages/read-all）。');
+}
+
+/* 初始化：角色与模板渲染 */
+renderRoleList();
+renderRoleDetail();
+renderSceneList();
+selectScene('qc.submitted');
+updPushBar();
+renderMsgList();
+</script>
+</body>
+</html>

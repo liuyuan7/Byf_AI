@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYF·聚途平台 — 图纸脱敏工具</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; background: #f5f6f8; color: #2c2c2a; }
+  header { position: sticky; top: 0; z-index: 100; background: #185fa5; color: #fff; padding: 14px 24px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+  header h1 { font-size: 18px; font-weight: 500; }
+  header p { font-size: 12px; opacity: .85; margin-top: 4px; }
+  /* 头部高度较小：滚动后仍完整显示标题与说明，正文从下方滚过 */
+  @media (max-width: 700px) {
+    header { padding: 10px 14px; }
+    header h1 { font-size: 16px; }
+    header p { font-size: 11px; line-height: 1.5; }
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  .card { background: #fff; border: 1px solid #e2e2e0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: #444; }
+
+  #drop { border: 2px dashed #b5d4f4; border-radius: 12px; padding: 34px 16px; text-align: center; cursor: pointer; transition: background .15s; }
+  #drop.hover, #drop:hover { background: #e6f1fb; border-color: #185fa5; }
+  #drop .big { font-size: 15px; color: #185fa5; }
+  #drop .hint { font-size: 12px; color: #888; margin-top: 6px; }
+  .optrow { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  select { padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: #fff; }
+  button { padding: 8px 18px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; background: #185fa5; color: #fff; }
+  button:hover { background: #0c447c; }
+  button.gray { background: #888; } button.gray:hover { background: #5f5e5a; }
+  button.green { background: #0f6e56; } button.green:hover { background: #085041; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  .tip { font-size: 12px; color: #a32d2d; margin-top: 8px; }
+
+  #pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .thumb { border: 1px solid #e2e2e0; border-radius: 10px; overflow: hidden; cursor: pointer; background: #fff; }
+  .thumb:hover { border-color: #185fa5; }
+  .thumb img { width: 100%; height: 140px; object-fit: cover; display: block; background: #fff; }
+  .thumb .name { font-size: 12px; padding: 6px 8px; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #f0f0ee; }
+  .thumb .name .tag { color: #0f6e56; }
+
+  /* 编辑器 */
+  #editor { display: none; }
+  #toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; }
+  #toolbar .group { display: flex; gap: 6px; align-items: center; }
+  .toolbtn { padding: 7px 14px; background: #f1efe8; color: #444; border: 1px solid #d3d1c7; }
+  .toolbtn.active { background: #185fa5; color: #fff; border-color: #185fa5; }
+  #canvasWrap { background: #fff; border: 1px solid #e2e2e0; border-radius: 10px; overflow: auto; max-height: 70vh; }
+  #stage { position: relative; margin: 10px auto; }
+  #canvasInner { position: absolute; top: 0; left: 0; transform-origin: top left; }
+  #canvasWrap canvas { display: block; }
+  #ov { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #mark { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  #wmPanel { display: none; margin-top: 10px; padding: 10px 12px; border: 1px solid #d3d1c7; border-radius: 8px; font-size: 13px; background: #faf9f6; line-height: 1.8; }
+  #wmColorBox { display: inline-block; min-width: 28px; height: 16px; line-height: 16px; padding: 0 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 11px; color: #666; vertical-align: middle; }
+  #editorHint { font-size: 12px; color: #888; margin-top: 8px; }
+
+  #result { display: none; text-align: center; }
+  #result a { display: inline-block; margin-top: 6px; font-size: 14px; color: #0f6e56; }
+  .busy { color: #888; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BYF·聚途平台 — 图纸脱敏工具</h1>
+  <p>自动去除红章 + 手动涂抹客户信息 + 浅色水印清理 · 图纸仅在聚途平台内处理，处理记录 24 小时后自动清理 · 仅用于简单脱敏，处理结果请人工复核后再对外发送</p>
+</header>
+<main>
+
+  <div class="card">
+    <h2>第一步：上传图纸</h2>
+    <div id="drop">
+      <div class="big">点击选择 或 把图纸拖到这里</div>
+      <div class="hint">支持 PDF / JPG / PNG，可一次选多个文件</div>
+    </div>
+    <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png" style="display:none">
+    <div class="optrow">
+      <span>自动去除印章：</span>
+      <select id="level">
+        <option value="1" selected>标准（红色、亮红色章）</option>
+        <option value="2">强力（含暗红、紫红扫描偏色章）</option>
+        <option value="0">关闭（纯手动处理）</option>
+      </select>
+      <span id="status" class="busy"></span>
+    </div>
+    <div id="upErr" class="tip"></div>
+  </div>
+
+  <div class="card" id="listCard" style="display:none">
+    <h2>第二步：点击任意一张图纸，涂抹客户名称、签名、抬头等信息</h2>
+    <div id="pages"></div>
+    <div class="optrow" style="margin-top:16px">
+      <button class="green" id="finishBtn">全部处理完成，打包下载</button>
+      <span style="font-size:12px;color:#888">已涂抹过的图纸会保存修改；没打开编辑过的直接用自动去章结果</span>
+    </div>
+  </div>
+
+  <div class="card" id="editor">
+    <h2 id="edTitle">编辑图纸</h2>
+    <div id="toolbar">
+      <div class="group">
+        <button class="toolbtn active" id="brushBtn">笔刷涂抹</button>
+        <button class="toolbtn" id="rectBtn">矩形框涂</button>
+        <button class="toolbtn" id="panBtn">拖动查看</button>
+      </div>
+      <div class="group">
+        <span>笔刷大小</span>
+        <input type="range" id="brushSize" min="6" max="120" value="30" style="vertical-align:middle">
+        <span id="brushVal">30</span>
+      </div>
+      <div class="group">
+        <button class="toolbtn" id="zoomOutBtn">缩小</button>
+        <span id="zoomVal" style="min-width:44px;text-align:center">100%</span>
+        <button class="toolbtn" id="zoomInBtn">放大</button>
+        <button class="toolbtn" id="fitBtn">适应窗口</button>
+        <button class="toolbtn" id="rotBtn">旋转90°</button>
+      </div>
+      <div class="group">
+        <button class="toolbtn" id="undoBtn">撤销</button>
+        <button class="toolbtn" id="resetBtn">还原本页</button>
+        <button class="toolbtn" id="checkBtn">残留检查</button>
+        <button class="toolbtn" id="wmBtn">去水印</button>
+        <button id="saveBtn">保存并返回列表</button>
+      </div>
+    </div>
+    <div id="canvasWrap"><div id="stage"><div id="canvasInner"><canvas id="cv"></canvas><canvas id="ov"></canvas><canvas id="mark"></canvas></div></div></div>
+    <div id="wmPanel">
+      <div><b>方式一 · 取色清除（推荐）</b>　<button class="toolbtn" id="wmPick">点我，再点图上水印</button>
+        取样色：<span id="wmColorBox">未取样</span>　容差 <input type="range" id="wmTol" min="5" max="80" value="25" style="vertical-align:middle;width:90px"><span id="wmTolVal">25</span>
+      </div>
+      <div style="margin-top:4px"><b>方式二 · 按亮度强度</b>（未取色时生效） <input type="range" id="wmSlider" min="120" max="245" value="185" style="vertical-align:middle"><span id="wmVal">185</span>
+        <span id="wmDetect" style="color:#0f6e56;font-size:12px"></span>
+      </div>
+      <div style="margin-top:4px"><b>方式三 · 限定区域</b>　<button class="toolbtn" id="wmRectBtn">框选水印范围</button>
+        <button class="toolbtn" id="wmRectClear">清除框选</button>
+        <span id="wmRectInfo" style="color:#185fa5"></span>
+      </div>
+      <div id="wmCount" style="color:#0f6e56;margin-top:4px"></div>
+      <div style="color:#888;font-size:12px">红色半透明区域 = 即将被清除的像素。确认没有误伤图纸标注后再点「应用」。</div>
+      <div style="margin-top:6px"><button id="wmApply">应用</button> <button class="gray" id="wmCancel">取消</button></div>
+    </div>
+    <div id="editorHint">去水印推荐流程：①点「点我，再点图上水印」取样水印颜色 → 拖容差滑块看红色区域 → ②若标注也被标红，改用「框选水印范围」只处理水印所在的矩形区域 → 确认无误点「应用」。</div>
+  </div>
+
+  <div class="card" id="result">
+    <h2>处理完成</h2>
+    <p style="font-size:13px;color:#444">打包文件已生成：</p>
+    <a id="dlLink" href="#">点击下载 已处理图纸.zip</a>
+    <div style="margin-top:14px"><button class="gray" id="againBtn">再处理一批</button></div>
+  </div>
+
+</main>
+<script>
+/* ---------- 聚途平台鉴权适配：所有请求带 JWT，权限码 material:price:view ---------- */
+const API = "/api/drawing";
+let downloadUrl = "";
+const _imgCache = new Map();
+
+function authHeaders(extra) {
+  const t = localStorage.getItem("jutu_token") || "";
+  return Object.assign({}, extra || {}, t ? { Authorization: "Bearer " + t } : {});
+}
+async function apiFetch(url, opts) {
+  const o = Object.assign({}, opts || {});
+  o.headers = authHeaders(o.headers);
+  const r = await fetch(url, o);
+  if (r.status === 401 || r.status === 403) {
+    throw new Error("无权限或登录已失效，请重新登录聚途平台");
+  }
+  return r;
+}
+async function readJson(r) {
+  const j = await r.json();
+  if (j.code !== undefined && j.code !== 0) throw new Error(j.message || "请求失败");
+  return j.data || j;
+}
+function fetchImage(sid, pid, cb) {
+  const key = sid + "/" + pid;
+  if (_imgCache.has(key)) { cb(_imgCache.get(key)); return; }
+  apiFetch(API + "/image/" + sid + "/" + pid).then(async r => {
+    if (!r.ok) { $("upErr").textContent = "图片加载失败"; return; }
+    const url = URL.createObjectURL(await r.blob());
+    _imgCache.set(key, url);
+    cb(url);
+  }).catch(e => { $("upErr").textContent = e.message; });
+}
+async function downloadZip(e) {
+  e.preventDefault();
+  if (!downloadUrl) return;
+  try {
+    const r = await apiFetch(downloadUrl);
+    if (!r.ok) { $("upErr").textContent = "打包文件已过期，请重新处理"; return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = "已处理图纸.zip";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch (err) { $("upErr").textContent = err.message; }
+}
+
+let session = null;
+let pages = [];          // {id, source, stem, page, total, isPdf, edited(dataURL|null)}
+let cur = -1;            // 当前编辑页索引
+let undoStack = [];
+let tool = "brush";
+
+const $ = id => document.getElementById(id);
+$("dlLink").onclick = downloadZip;
+const drop = $("drop"), fileInput = $("fileInput");
+
+drop.onclick = () => fileInput.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("hover"); };
+drop.ondragleave = () => drop.classList.remove("hover");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("hover"); upload(e.dataTransfer.files); };
+fileInput.onchange = () => { upload(fileInput.files); fileInput.value = ""; };
+$("brushSize").oninput = e => $("brushVal").textContent = e.target.value;
+$("brushBtn").onclick = () => setTool("brush");
+$("rectBtn").onclick = () => setTool("rect");
+$("panBtn").onclick = () => setTool("pan");
+$("undoBtn").onclick = undo;
+$("resetBtn").onclick = resetPage;
+$("checkBtn").onclick = checkResidue;
+$("wmBtn").onclick = toggleWm;
+$("zoomInBtn").onclick = () => { zoom = Math.min(4, zoom * 1.25); applyView(); };
+$("zoomOutBtn").onclick = () => { zoom = Math.max(0.15, zoom / 1.25); applyView(); };
+$("fitBtn").onclick = fitZoom;
+$("rotBtn").onclick = rotate90;
+$("saveBtn").onclick = savePage;
+$("finishBtn").onclick = finish;
+$("againBtn").onclick = () => location.reload();
+
+function setTool(t) {
+  if (t === "pan") {
+    tool = "pan";
+  } else {
+    tool = (tool === t) ? "pan" : t;  // 再点一次已选中的工具 = 取消，切到拖动
+  }
+  $("brushBtn").classList.toggle("active", tool === "brush");
+  $("rectBtn").classList.toggle("active", tool === "rect");
+  $("panBtn").classList.toggle("active", tool === "pan");
+  ov.style.cursor = tool === "pan" ? "grab" : "crosshair";
+}
+
+async function upload(fileList) {
+  if (!fileList || !fileList.length) return;
+  $("upErr").textContent = "";
+  $("status").textContent = "正在上传并自动去章，请稍候…";
+  const fd = new FormData();
+  for (const f of fileList) fd.append("files", f);
+  fd.append("level", $("level").value);
+  try {
+    const r = await apiFetch(API + "/upload", { method: "POST", body: fd });
+    const j = await readJson(r);
+    if (j.error) { $("upErr").textContent = j.error; }
+    else {
+      session = j.sessionId;
+      pages = j.pages;
+      if (j.errors && j.errors.length) $("upErr").textContent = "部分文件失败：" + j.errors.join("；");
+      renderList();
+    }
+  } catch (e) {
+    $("upErr").textContent = "上传失败：" + e.message;
+  }
+  $("status").textContent = "";
+}
+
+function renderList() {
+  $("listCard").style.display = "";
+  $("result").style.display = "none";
+  const box = $("pages");
+  box.innerHTML = "";
+  pages.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = "thumb";
+    d.onclick = () => openEditor(i);
+    const img = document.createElement("img");
+    if (p.edited) img.src = p.edited;
+    else fetchImage(session, p.id, u => { img.src = u; });
+    const n = document.createElement("div");
+    n.className = "name";
+    n.innerHTML = p.total > 1
+      ? `${p.stem} <span class="tag">第${p.page}/${p.total}页</span>`
+      : `${p.stem} <span class="tag">${p.isPdf ? "PDF" : "图片"}</span>`;
+    d.appendChild(img); d.appendChild(n); box.appendChild(d);
+  });
+}
+
+/* ---------------- 编辑器 ---------------- */
+const cv = $("cv"), ctx = cv.getContext("2d", { willReadFrequently: true });
+const ov = $("ov"), octx = ov.getContext("2d");
+const mk = $("mark"), mctx = mk.getContext("2d");
+const stage = $("stage");
+let drawing = false, startX = 0, startY = 0;
+let zoom = 1;
+
+function applyView() {
+  stage.style.width = (cv.width * zoom) + "px";
+  stage.style.height = (cv.height * zoom) + "px";
+  stage.querySelector("#canvasInner").style.transform = `scale(${zoom})`;
+  $("zoomVal").textContent = Math.round(zoom * 100) + "%";
+}
+
+function fitZoom() {
+  if (!cv.width) return;
+  const wrap = $("canvasWrap");
+  const zw = (wrap.clientWidth - 24) / cv.width;
+  const zh = (wrap.clientHeight - 24) / cv.height;
+  zoom = Math.max(0.15, Math.min(1, zw, zh));
+  applyView();
+}
+
+function rotate90() {
+  if (wmOrig) cancelWm();
+  const w = cv.width, h = cv.height;
+  const t = document.createElement("canvas");
+  t.width = h; t.height = w;
+  const tc = t.getContext("2d");
+  tc.translate(h, 0);
+  tc.rotate(Math.PI / 2);
+  tc.drawImage(cv, 0, 0);
+  cv.width = h; cv.height = w;
+  ctx.drawImage(t, 0, 0);
+  ov.width = cv.width; ov.height = cv.height;
+  mk.width = cv.width; mk.height = cv.height;
+  undoStack = [];
+  pages[cur].edited = cv.toDataURL("image/png");
+  applyView();
+}
+
+stage.addEventListener("wheel", e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoom = Math.max(0.15, Math.min(4, zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+  applyView();
+}, { passive: false });
+
+function openEditor(i) {
+  cur = i;
+  const p = pages[i];
+  $("edTitle").textContent = `编辑：${p.stem}` + (p.total > 1 ? `（第 ${p.page}/${p.total} 页）` : "");
+  $("listCard").style.display = "none";
+  $("editor").style.display = "block";
+  $("result").style.display = "none";
+  const img = new Image();
+  img.onload = () => {
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    ov.width = cv.width; ov.height = cv.height;
+    mk.width = cv.width; mk.height = cv.height;
+    ctx.drawImage(img, 0, 0);
+    undoStack = [];
+    fitZoom();
+  };
+  if (p.edited) img.src = p.edited;
+  else fetchImage(session, p.id, u => { img.src = u; });
+}
+
+function pushUndo() {
+  undoStack.push(ctx.getImageData(0, 0, cv.width, cv.height));
+  if (undoStack.length > 15) undoStack.shift();
+}
+
+function undo() {
+  if (!undoStack.length || wmOrig) return;
+  ctx.putImageData(undoStack.pop(), 0, 0);
+  clearOv();
+  pages[cur].edited = cv.toDataURL("image/png");
+}
+
+function resetPage() {
+  if (wmOrig) cancelWm();
+  const p = pages[cur];
+  pushUndo();
+  const img = new Image();
+  img.onload = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    clearOv();
+    pages[cur].edited = cv.toDataURL("image/png");
+  };
+  fetchImage(session, p.id, u => { img.src = u; });
+}
+
+/* 残留检查：扫描全图偏红像素，用黄色警示框标出肉眼易漏的痕迹 */
+function checkResidue() {
+  mctx.clearRect(0, 0, mk.width, mk.height);
+  const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  const cell = Math.max(28, Math.round(cv.width / 45));
+  const found = {};
+  for (let y = 0; y < cv.height; y += 2) {
+    for (let x = 0; x < cv.width; x += 2) {
+      const i = (y * cv.width + x) * 4;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (r - g > 6 && r - b > 6 && r > 130) {
+        const k = Math.floor(x / cell) + "," + Math.floor(y / cell);
+        found[k] = (found[k] || 0) + 1;
+      }
+    }
+  }
+  let zones = 0;
+  for (const k in found) {
+    if (found[k] < 5) continue;  // 过滤孤立的杂点
+    zones++;
+    const [cx, cy] = k.split(",").map(Number);
+    mctx.fillStyle = "rgba(250, 210, 60, 0.35)";
+    mctx.fillRect(cx * cell, cy * cell, cell, cell);
+    mctx.strokeStyle = "#c8850b";
+    mctx.lineWidth = Math.max(2, Math.round(cell / 20));
+    mctx.strokeRect(cx * cell, cy * cell, cell, cell);
+  }
+  if (zones === 0) {
+    alert("本页未发现红色残留，可以放心交付。");
+  } else {
+    alert("发现 " + zones + " 处疑似残留区域（黄色框标出），请用笔刷/矩形涂抹后再次检查。");
+  }
+}
+
+/* 去水印：取色 / 亮度 / 区域限定 + 红色高亮预览 + 深色结构保护 */
+let wmOrig = null, wmColor = null, wmRect = null;
+let wmPicking = false, wmRecting = false, wmRectDrawing = false, wmRectPt = null;
+let wmTimer = null;
+let wmLum = null, wmGray = null, wmProt = null;   // 每页缓存：亮度 / 灰度标记 / 深色保护区
+
+function toggleWm() {
+  if (wmOrig) { cancelWm(); return; }
+  wmOrig = ctx.getImageData(0, 0, cv.width, cv.height);
+  pushUndo();
+  wmColor = null; wmRect = null; wmPicking = false; wmRecting = false; wmRectDrawing = false;
+  $("wmColorBox").textContent = "未取样";
+  $("wmColorBox").style.background = "transparent";
+  $("wmRectInfo").textContent = "";
+  $("wmTol").value = 25; $("wmTolVal").textContent = 25;
+  $("wmDetect").textContent = "正在分析水印灰度…";
+  $("wmPanel").style.display = "block";
+  wmAnalyze();
+  applyWm();
+}
+
+/* 分析整页：缓存亮度/灰度，自动检测水印灰度带，生成深色结构保护区 */
+function wmAnalyze() {
+  const W = cv.width, H = cv.height, N = W * H;
+  const d = wmOrig.data;
+  wmLum = new Uint8Array(N);
+  wmGray = new Uint8Array(N);
+  wmProt = new Uint8Array(N);
+  const hist = new Uint32Array(130);          // 灰度 120-249 直方图
+  for (let p = 0, i = 0; p < N; p++, i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const lum = (r + g + b) / 3;
+    wmLum[p] = lum;
+    wmGray[p] = (mx - mn < 48) ? 1 : 0;
+    if (wmGray[p] && lum >= 120 && lum < 250) hist[lum - 120]++;
+  }
+  // 水印灰度带 = 直方图主峰及其 20% 以上相邻区
+  let peak = 0, peakI = 0;
+  for (let k = 0; k < 130; k++) if (hist[k] > peak) { peak = hist[k]; peakI = k; }
+  let lo = peakI, hi = peakI;
+  while (lo > 0 && hist[lo - 1] > peak * 0.2) lo--;
+  while (hi < 129 && hist[hi + 1] > peak * 0.2) hi++;
+  const bandLo = 120 + lo, bandHi = 120 + hi;
+  // 保护区 = 深色结构（亮度<170）向外扩 2px，保住黑色标注的抗锯齿边缘
+  const darkT = 170;
+  const dark = new Uint8Array(N);
+  for (let p = 0; p < N; p++) if (wmLum[p] < darkT) dark[p] = 1;
+  const tmp = new Uint8Array(N);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      let v = 0;
+      for (let dx = -2; dx <= 2; dx++) {
+        const xx = x + dx;
+        if (xx >= 0 && xx < W && dark[row + xx]) { v = 1; break; }
+      }
+      tmp[row + x] = v;
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let v = 0;
+      for (let dy = -2; dy <= 2; dy++) {
+        const yy = y + dy;
+        if (yy >= 0 && yy < H && tmp[yy * W + x]) { v = 1; break; }
+      }
+      wmProt[y * W + x] = v;
+    }
+  }
+  const def = Math.max(120, bandLo - 8);
+  $("wmSlider").value = def;
+  $("wmVal").textContent = def;
+  $("wmDetect").textContent =
+    `已自动检测：水印灰度带 ${bandLo}–${bandHi}，强度已自动设定，黑色线条及其边缘已保护`;
+}
+
+function wmHit(d, i, p, T, tol) {
+  if (wmProt[p]) return false;               // 深色结构保护区，永不清除
+  const r = d[i], g = d[i + 1], b = d[i + 2];
+  if (wmColor) {
+    return Math.abs(r - wmColor[0]) <= tol &&
+           Math.abs(g - wmColor[1]) <= tol &&
+           Math.abs(b - wmColor[2]) <= tol;
+  }
+  return wmGray[p] && wmLum[p] >= T;         // 灰色且比强度值浅
+}
+
+function queueWm() { clearTimeout(wmTimer); wmTimer = setTimeout(applyWm, 100); }
+
+function applyWm() {
+  if (!wmOrig) return;
+  const T = +$("wmSlider").value, tol = +$("wmTol").value;
+  $("wmVal").textContent = T; $("wmTolVal").textContent = tol;
+  const W = cv.width, H = cv.height;
+  ctx.putImageData(wmOrig, 0, 0);
+  const im = ctx.getImageData(0, 0, W, H);
+  const d = im.data;
+  const hd = mctx.createImageData(W, H);
+  const h = hd.data;
+  let n = 0;
+  const rx0 = wmRect ? wmRect[0] : 0, ry0 = wmRect ? wmRect[1] : 0;
+  const rx1 = wmRect ? wmRect[2] : W, ry1 = wmRect ? wmRect[3] : H;
+  for (let y = ry0; y < ry1; y++) {
+    let i = (y * W + rx0) * 4;
+    let p = y * W + rx0;
+    for (let x = rx0; x < rx1; x++, i += 4, p++) {
+      if (wmHit(d, i, p, T, tol)) {
+        d[i] = d[i + 1] = d[i + 2] = 255;
+        h[i] = 220; h[i + 1] = 40; h[i + 2] = 40; h[i + 3] = 110;
+        n++;
+      }
+    }
+  }
+  ctx.putImageData(im, 0, 0);
+  mctx.putImageData(hd, 0, 0);
+  clearOv();
+  $("wmCount").textContent = "将清除 " + n + " 个像素点";
+}
+
+function closeWm() {
+  wmOrig = null; wmPicking = false; wmRecting = false; wmRectDrawing = false;
+  mctx.clearRect(0, 0, mk.width, mk.height);
+  clearOv();
+  $("wmPanel").style.display = "none";
+}
+
+function cancelWm() {
+  ctx.putImageData(wmOrig, 0, 0);
+  undoStack.pop();
+  closeWm();
+}
+
+$("wmSlider").oninput = queueWm;
+$("wmTol").oninput = queueWm;
+$("wmPick").onclick = () => {
+  wmPicking = true; wmRecting = false;
+  ov.style.cursor = "crosshair";
+  $("wmColorBox").textContent = "请点图上水印…";
+};
+$("wmRectBtn").onclick = () => {
+  wmRecting = true; wmPicking = false;
+  ov.style.cursor = "crosshair";
+  $("wmRectInfo").textContent = "请在图上拖框…";
+};
+$("wmRectClear").onclick = () => {
+  wmRect = null;
+  $("wmRectInfo").textContent = "";
+  applyWm();
+};
+$("wmApply").onclick = () => {
+  pages[cur].edited = cv.toDataURL("image/png");
+  closeWm();
+};
+$("wmCancel").onclick = cancelWm;
+
+function pos(e) {
+  const r = ov.getBoundingClientRect();
+  return [(e.clientX - r.left) * ov.width / r.width,
+          (e.clientY - r.top) * ov.height / r.height];
+}
+
+/* 覆盖层：跟随鼠标的笔刷圆圈 / 矩形预览框 */
+function clearOv() { octx.clearRect(0, 0, ov.width, ov.height); }
+function ovLineWidth() {
+  const scale = ov.getBoundingClientRect().width / ov.width || 1;
+  return Math.max(2, Math.round(2 / scale));
+}
+function showBrushCursor(x, y) {
+  clearOv();
+  const size = +$("brushSize").value;
+  octx.strokeStyle = "#185fa5";
+  octx.lineWidth = ovLineWidth();
+  octx.beginPath();
+  octx.arc(x, y, size / 2, 0, Math.PI * 2);
+  octx.stroke();
+}
+function showRectPreview(x1, y1, x2, y2) {
+  clearOv();
+  octx.strokeStyle = "#a32d2d";
+  octx.lineWidth = ovLineWidth();
+  octx.setLineDash([12, 8]);
+  octx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+  octx.setLineDash([]);
+}
+
+let panning = false, panX = 0, panY = 0, sl0 = 0, st0 = 0;
+ov.onpointerdown = e => {
+  e.preventDefault();
+  ov.setPointerCapture(e.pointerId);
+
+  /* 去水印面板打开时：拦截取色 / 框选，并禁止误涂 */
+  if (wmOrig) {
+    if (wmPicking) {
+      const [x, y] = pos(e);
+      const i = (Math.min(cv.height - 1, Math.max(0, Math.floor(y))) * cv.width
+               + Math.min(cv.width - 1, Math.max(0, Math.floor(x)))) * 4;
+      const d = wmOrig.data;
+      wmColor = [d[i], d[i + 1], d[i + 2]];
+      wmPicking = false;
+      $("wmColorBox").textContent = `rgb(${wmColor.join(",")})`;
+      $("wmColorBox").style.background = `rgb(${wmColor.join(",")})`;
+      ov.style.cursor = "grab";
+      applyWm();
+      return;
+    }
+    if (wmRecting) {
+      wmRectDrawing = true;
+      wmRectPt = pos(e);
+      return;
+    }
+    if (tool !== "pan") return;
+  }
+
+  if (tool === "pan") {
+    panning = true;
+    panX = e.clientX; panY = e.clientY;
+    const wrap = $("canvasWrap");
+    sl0 = wrap.scrollLeft; st0 = wrap.scrollTop;
+    ov.style.cursor = "grabbing";
+    return;
+  }
+  drawing = true;
+  pushUndo();
+  mctx.clearRect(0, 0, mk.width, mk.height);
+  const [x, y] = pos(e);
+  if (tool === "rect") {
+    startX = x; startY = y;
+    showRectPreview(x, y, x, y);
+  } else {
+    ctx.beginPath(); ctx.moveTo(x, y);
+    showBrushCursor(x, y);
+  }
+};
+ov.onpointermove = e => {
+  if (panning) {
+    const wrap = $("canvasWrap");
+    wrap.scrollLeft = sl0 - (e.clientX - panX);
+    wrap.scrollTop = st0 - (e.clientY - panY);
+    return;
+  }
+  if (wmOrig && wmRectDrawing) {
+    const [x, y] = pos(e);
+    showRectPreview(wmRectPt[0], wmRectPt[1], x, y);
+    return;
+  }
+  if (tool === "pan") return;
+  const [x, y] = pos(e);
+  if (tool === "rect") {
+    if (drawing) showRectPreview(startX, startY, x, y);
+    return;
+  }
+  if (drawing) {
+    const size = +$("brushSize").value;
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = size;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.lineTo(x, y); ctx.stroke();
+  }
+  showBrushCursor(x, y);
+};
+ov.onpointerleave = () => { if (!drawing && !wmRectDrawing) clearOv(); };
+ov.onpointerup = e => {
+  if (panning) {
+    panning = false;
+    ov.style.cursor = "grab";
+    return;
+  }
+  if (wmOrig && wmRectDrawing) {
+    const [x, y] = pos(e);
+    const x0 = Math.max(0, Math.round(Math.min(wmRectPt[0], x)));
+    const y0 = Math.max(0, Math.round(Math.min(wmRectPt[1], y)));
+    const x1 = Math.min(cv.width, Math.round(Math.max(wmRectPt[0], x)));
+    const y1 = Math.min(cv.height, Math.round(Math.max(wmRectPt[1], y)));
+    wmRectDrawing = false; wmRecting = false;
+    if (x1 - x0 > 5 && y1 - y0 > 5) {
+      wmRect = [x0, y0, x1, y1];
+      $("wmRectInfo").textContent = `区域内清除 (${x1 - x0}×${y1 - y0})`;
+      ov.style.cursor = "grab";
+    } else {
+      $("wmRectInfo").textContent = "框选太小，请重试";
+    }
+    applyWm();
+    return;
+  }
+  if (!drawing) return;
+  drawing = false;
+  const [x, y] = pos(e);
+  if (tool === "rect") {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(Math.min(startX, x), Math.min(startY, y), Math.abs(x - startX), Math.abs(y - startY));
+  }
+  clearOv();
+  pages[cur].edited = cv.toDataURL("image/png");
+};
+
+function savePage() {
+  if (wmOrig) cancelWm();
+  pages[cur].edited = cv.toDataURL("image/png");
+  $("editor").style.display = "none";
+  renderList();
+}
+
+/* ---------------- 打包下载 ---------------- */
+async function finish() {
+  $("finishBtn").disabled = true;
+  $("status").textContent = "正在生成打包文件…";
+  try {
+    const body = {
+      sessionId: session,
+      pages: pages.map(p => ({
+        id: p.id, source: p.source, stem: p.stem,
+        page: p.page, isPdf: p.isPdf,
+        image: p.edited || null
+      }))
+    };
+    const r = await apiFetch(API + "/finish", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const j = await readJson(r);
+    if (j.error) { $("upErr").textContent = j.error; }
+    else {
+      $("listCard").style.display = "none";
+      $("editor").style.display = "none";
+      $("result").style.display = "block";
+      downloadUrl = j.download;
+    }
+  } catch (e) {
+    $("upErr").textContent = "生成失败：" + e.message;
+  }
+  $("finishBtn").disabled = false;
+  $("status").textContent = "";
+}
+</script>
+</body>
+</html>
